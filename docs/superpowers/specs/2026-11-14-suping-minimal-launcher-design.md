@@ -54,8 +54,8 @@
 │     └── Compose 界面
 │          ├── 全屏壁纸层(自绘,交叉淡入)
 │          └── 底部 dock(5 槽图标行)
-├── WallpaperEngine       ← 选图/轮换/锁屏同步核心逻辑(纯 Kotlin,可单测)
-├── WallpaperRepository   ← DataStore 读写
+├── engine/               ← Wallpaper/WallpaperSelector/OrientationPolicy/RotationController 等核心逻辑
+├── SettingsRepository    ← DataStore 读写
 └── assets/wallpapers/    ← 内置书画包(~20 张 + wallpapers.json)
 ```
 
