@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
@@ -87,18 +88,18 @@ fun AppPickerSheet(
                 ListItem(
                     headlineContent = { Text(entry.label) },
                     leadingContent = {
+                        // 显式像素尺寸:畸形第三方图标(超大/≤0 内在尺寸)不至于崩溃或 OOM
+                        val px = with(LocalDensity.current) { 36.dp.roundToPx() }
                         val icon by produceState<Drawable?>(null, entry.pkg) {
                             value = withContext(Dispatchers.IO) { iconFor(context, entry.pkg) }
                         }
-                        if (icon != null) {
+                        icon?.let {
                             Image(
-                                bitmap = icon!!.toBitmap().asImageBitmap(),
+                                bitmap = it.toBitmap(px, px).asImageBitmap(),
                                 contentDescription = null,
                                 modifier = Modifier.size(36.dp)
                             )
-                        } else {
-                            Box(Modifier.size(36.dp))
-                        }
+                        } ?: Box(Modifier.size(36.dp))
                     },
                     modifier = Modifier.clickable { onPick(entry.pkg) }
                 )
