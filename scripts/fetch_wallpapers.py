@@ -146,29 +146,35 @@ def main():
         for obj in cands:
             if sum(counts.values()) >= sum(TARGET.values()):
                 break
-            oid = obj["objectID"]
+            oid = int(obj["objectID"])
             if oid in done:
                 continue
             path = os.path.join(OUT_DIR, f"met-{oid}.jpg")
+            part = path + ".part"
             try:
-                download(obj["primaryImage"], path)
-                im = Image.open(path).convert("RGB")
+                # 先写 .part,PIL 重编码成功后才原子替换,避免异常留下截断文件
+                download(obj["primaryImage"], part)
+                im = Image.open(part).convert("RGB")
                 w, h = im.size
                 if min(w, h) < 900:
-                    os.remove(path)
+                    os.remove(part)
                     continue
                 scale = LONGEST / max(w, h)
                 if scale < 1:
                     im = im.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
-                im.save(path, "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
+                im.save(part, "JPEG", quality=JPEG_Q, optimize=True, progressive=True)
                 w, h = im.size
             except Exception as e:
                 print(f"处理失败 met-{oid}: {e}")
+                for stale in (path, part):
+                    if os.path.exists(stale):
+                        os.remove(stale)
                 continue
             orientation = classify(w, h)
             if not want(strict, orientation):
-                os.remove(path)
+                os.remove(part)
                 continue
+            os.replace(part, path)
             done.add(oid)
             counts[orientation] += 1
             picked.append(
@@ -184,10 +190,17 @@ def main():
             )
             print(f"OK met-{oid} [{orientation}] {picked[-1]['title'][:40]}")
 
+    # 重跑对账:清除上一轮遗留、本轮未选中的 met-*.jpg
+    keep = {e["file"] for e in picked}
+    for name in sorted(os.listdir(OUT_DIR)):
+        if name.startswith("met-") and name.endswith(".jpg") and name not in keep:
+            os.remove(os.path.join(OUT_DIR, name))
+            print(f"清除陈旧文件 {name}")
+
     with open(DRAFT, "w", encoding="utf-8") as f:
         json.dump(picked, f, ensure_ascii=False, indent=2)
     print(f"\n完成: {json.dumps(counts)} -> {DRAFT}")
-    return 0
+    return 0 if sum(counts.values()) >= sum(TARGET.values()) else 1
 
 
 if __name__ == "__main__":
