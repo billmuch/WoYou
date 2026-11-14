@@ -14,6 +14,7 @@
     </queries>
 
     <application
+        android:name=".SupingApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="素屏"

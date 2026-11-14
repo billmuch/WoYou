@@ -1,0 +1,89 @@
+package com.neal.suping.engine
+
+import android.app.WallpaperManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.Point
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
+
+class RotationController(
+    private val context: Context,
+    private val repo: SettingsRepository,
+    private val catalog: List<Wallpaper>,
+    private val scope: CoroutineScope,
+    private val displaySize: () -> Point
+) {
+    private val _current = MutableStateFlow<Wallpaper?>(null)
+    val current: StateFlow<Wallpaper?> = _current
+
+    private var selector: WallpaperSelector? = null
+    private val rotating = AtomicBoolean(false)
+
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) rotate()
+        }
+    }
+
+    /** SupingApp.onCreate 调用:恢复持久化状态、首启播种、注册灭屏广播。 */
+    fun start() {
+        scope.launch {
+            val savedQueue = repo.loadQueue()
+            val savedId = repo.loadCurrentId()
+            val sel = WallpaperSelector(catalog, savedQueue.toMutableList())
+            selector = sel
+            if (savedId == null) {
+                advance(sel) // 首次启动:立即选图并写锁屏,不等第一次灭屏
+            } else {
+                _current.value = catalog.firstOrNull { it.id == savedId }
+            }
+        }
+        context.registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+    }
+
+    /** 换下一张:选图 → 持久化 → 解码 → 写锁屏+系统壁纸。任何失败降级不崩溃。 */
+    fun rotate() {
+        val sel = selector ?: return
+        if (!rotating.compareAndSet(false, true)) return
+        scope.launch(Dispatchers.IO) {
+            try {
+                advance(sel)
+            } finally {
+                rotating.set(false)
+            }
+        }
+    }
+
+    private suspend fun advance(sel: WallpaperSelector) {
+        val size = displaySize()
+        val next = sel.next(OrientationPolicy.preferredFor(size.x, size.y))
+        _current.value = next
+        repo.saveRotation(sel.remaining, next.id)
+        val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
+        if (bmp != null) {
+            setWallpapers(bmp)
+            bmp.recycle()
+        }
+    }
+
+    private fun setWallpapers(bmp: Bitmap) {
+        try {
+            val wm = WallpaperManager.getInstance(context)
+            wm.setBitmap(
+                bmp, null, true,
+                WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM
+            )
+        } catch (e: IOException) {
+            // OriginOS 拒写或其他 IO 失败:降级为主屏自绘轮换,锁屏保持原状
+        }
+    }
+}
