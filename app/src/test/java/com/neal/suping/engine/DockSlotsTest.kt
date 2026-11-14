@@ -21,6 +21,16 @@ class DockSlotsTest {
     }
 
     @Test
+    fun `parse 去除首尾空白`() {
+        assertEquals(listOf("a", "b", "", "", ""), DockSlots.parse(" a , b "))
+    }
+
+    @Test
+    fun `parse 容忍尾逗号`() {
+        assertEquals(listOf("a", "b", "", "", ""), DockSlots.parse("a,b,"))
+    }
+
+    @Test
     fun `serialize 往返`() {
         val slots = listOf("com.x.y", "", "com.z", "", "")
         assertEquals(slots, DockSlots.parse(DockSlots.serialize(slots)))

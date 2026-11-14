@@ -4,6 +4,7 @@ package com.neal.suping.engine
 object DockSlots {
     const val SIZE = 5
 
+    // 不变量:包名与画作 id 均不含逗号,故逗号拼接无损
     fun serialize(slots: List<String>): String = slots.joinToString(",")
 
     fun parse(raw: String?): List<String> {
