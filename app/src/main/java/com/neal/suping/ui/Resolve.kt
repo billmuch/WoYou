@@ -21,15 +21,14 @@ fun queryLaunchable(context: Context): List<AppEntry> {
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
         .asSequence()
-        .mapNotNull { it.activityInfo?.packageName }
-        .filter { it != context.packageName }
-        .distinct()
-        .map { pkg ->
+        .mapNotNull { ri -> ri.activityInfo?.packageName?.let { pkg -> pkg to ri } }
+        .distinctBy { it.first }
+        .filter { it.first != context.packageName }
+        .map { (pkg, ri) ->
             AppEntry(
                 pkg = pkg,
-                label = runCatching {
-                    pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()
-                }.getOrDefault(pkg)
+                // 标签取自查询结果自带的 ResolveInfo,免去逐包 getApplicationInfo 的 N+1 与弃用 API
+                label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault(pkg)
             )
         }
         .filter { it.label.isNotBlank() }

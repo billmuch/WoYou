@@ -21,11 +21,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,8 +53,15 @@ fun AppPickerSheet(
     val apps by produceState<List<AppEntry>?>(initialValue = null) {
         value = withContext(Dispatchers.IO) { queryLaunchable(context) }
     }
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // 选择/清空先收起再回调,避免面板瞬间消失;返回手势与下拉关闭仍走 onDismiss
+    fun dismissThen(callback: () -> Unit) {
+        scope.launch { sheetState.hide() }.invokeOnCompletion { callback() }
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -64,7 +74,7 @@ fun AppPickerSheet(
                 modifier = Modifier.weight(1f)
             )
             if (showClear) {
-                TextButton(onClick = onClear) { Text("清空此位置") }
+                TextButton(onClick = { dismissThen(onClear) }) { Text("清空此位置") }
             }
         }
         OutlinedTextField(
@@ -101,7 +111,7 @@ fun AppPickerSheet(
                             )
                         } ?: Box(Modifier.size(36.dp))
                     },
-                    modifier = Modifier.clickable { onPick(entry.pkg) }
+                    modifier = Modifier.clickable { dismissThen { onPick(entry.pkg) } }
                 )
             }
         }
