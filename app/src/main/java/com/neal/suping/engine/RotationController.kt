@@ -25,6 +25,7 @@ class RotationController(
     private val _current = MutableStateFlow<Wallpaper?>(null)
     val current: StateFlow<Wallpaper?> = _current
 
+    @Volatile
     private var selector: WallpaperSelector? = null
     private val rotating = AtomicBoolean(false)
 
@@ -41,10 +42,11 @@ class RotationController(
             val savedId = repo.loadCurrentId()
             val sel = WallpaperSelector(catalog, savedQueue.toMutableList())
             selector = sel
-            if (savedId == null) {
-                advance(sel) // 首次启动:立即选图并写锁屏,不等第一次灭屏
+            val restored = savedId?.let { id -> catalog.firstOrNull { it.id == id } }
+            if (restored != null) {
+                _current.value = restored
             } else {
-                _current.value = catalog.firstOrNull { it.id == savedId }
+                rotate() // 首次启动或持久化画作已不存在:经并发闸门选图并写锁屏
             }
         }
         context.registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))

@@ -6,13 +6,19 @@ import android.view.WindowManager
 import com.neal.suping.engine.RotationController
 import com.neal.suping.engine.SettingsRepository
 import com.neal.suping.engine.WallpaperCatalog
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 class SupingApp : Application() {
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val appScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, t ->
+                android.util.Log.e("SupingApp", "后台任务失败,已降级", t)
+            }
+    )
 
     val settingsRepo: SettingsRepository by lazy { SettingsRepository(this) }
 

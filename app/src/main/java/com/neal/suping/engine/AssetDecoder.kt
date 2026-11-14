@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 object AssetDecoder {
     /** 解码 assets/wallpapers/<file>,长边不超过 [targetMaxDim](inSampleSize 降采样)。 */
     fun decode(context: Context, wallpaper: Wallpaper, targetMaxDim: Int): Bitmap? {
+        if (targetMaxDim <= 0) return null
         val path = "wallpapers/${wallpaper.file}"
         return try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
