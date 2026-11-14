@@ -67,10 +67,19 @@ class RotationController(
 
     private suspend fun advance(sel: WallpaperSelector) {
         val size = displaySize()
-        val next = sel.next(OrientationPolicy.preferredFor(size.x, size.y))
+        val preferred = OrientationPolicy.preferredFor(size.x, size.y)
+        val maxDim = maxOf(size.x, size.y)
+        var next = sel.next(preferred)
+        var bmp = AssetDecoder.decode(context, next, maxDim)
+        var attempts = 1
+        // 单张解码失败:静默跳过取下一张(有限次数,防全部损坏时死循环)
+        while (bmp == null && attempts < catalog.size) {
+            next = sel.next(preferred)
+            bmp = AssetDecoder.decode(context, next, maxDim)
+            attempts++
+        }
         _current.value = next
         repo.saveRotation(sel.remaining, next.id)
-        val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
         if (bmp != null) {
             setWallpapers(bmp)
             bmp.recycle()
