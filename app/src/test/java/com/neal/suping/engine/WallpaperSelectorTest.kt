@@ -65,4 +65,19 @@ class WallpaperSelectorTest {
         val drawn = (0 until 5).map { i -> sel.next(if (i % 2 == 0) vs else sh).id }
         assertEquals(catalog.size, drawn.toSet().size)
     }
+
+    @Test
+    fun `队列含陈旧 id 时跳过并继续`() {
+        val sel = WallpaperSelector(catalog, queue = mutableListOf("old-1", "b", "d"), random = Random(1))
+        assertEquals(listOf("b", "d"), sel.remaining)   // 陈旧 id 已在构造时清除
+        assertEquals("b", sel.next(setOf(Wallpaper.Orientation.V, Wallpaper.Orientation.S)).id) // 方向耗尽回退队首
+        assertEquals("d", sel.next(all).id)
+    }
+
+    @Test
+    fun `全陈旧队列重新洗牌不崩溃`() {
+        val sel = WallpaperSelector(catalog, queue = mutableListOf("old-1", "old-2"), random = Random(2))
+        val drawn = sel.next(all)
+        assertTrue(catalog.any { it.id == drawn.id })
+    }
 }
