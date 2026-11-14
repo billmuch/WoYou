@@ -44,7 +44,7 @@
 
 ## 4. 总体架构
 
-**技术栈**:Kotlin + Jetpack Compose,单 Activity,minSdk 29 / targetSdk 35(compileSdk 35),Gradle Kotlin DSL + version catalog。
+**技术栈**:Kotlin + Jetpack Compose,单 Activity,minSdk 30 / targetSdk 35(compileSdk 35),Gradle Kotlin DSL + version catalog。
 
 **权限**:仅 `SET_WALLPAPER`(普通权限,安装即授予)。
 
@@ -59,7 +59,7 @@
 └── assets/wallpapers/    ← 内置书画包(~20 张 + wallpapers.json)
 ```
 
-折叠适配:`WindowSizeClass`。折叠(compact)dock 图标 56dp;展开(medium+)图标 64dp、dock 限宽居中,均底部对齐。
+折叠适配:`LocalConfiguration` 尺寸分级(等价 WindowSizeClass,少一个依赖)。折叠(compact)dock 图标 56dp;展开(medium+)图标 64dp、dock 限宽居中,均底部对齐。
 
 包可见性:`<queries>` 声明 MAIN/LAUNCHER intent,无需 `QUERY_ALL_PACKAGES` 即可枚举可启动应用。
 
@@ -78,7 +78,7 @@
 
 ### 5.3 轮换与锁屏同步
 
-- 灭屏广播时执行 §3 链路;广播接收器随 Activity 生命周期动态注册
+- 灭屏广播时执行 §3 链路;广播接收器注册于 Application 生命周期,进程存活期间即使素屏不在前台也能换图
 - 兜底:进程被杀错过灭屏时,`onResume` 对账——索引已变则显示新图并补写锁屏
 - 首次启动立即设置一次锁屏壁纸
 - 同步写 `FLAG_SYSTEM`:退回 OriginOS 后系统壁纸停在最后一幅书画,无缝衔接
@@ -108,8 +108,8 @@
 | 键 | 类型 | 含义 |
 |---|---|---|
 | `dock_slots` | String | 5 槽包名,逗号分隔,空槽为空串 |
-| `wallpaper_queue` | String | 洗牌队列剩余项(JSON) |
-| `wallpaper_current` | Int | 当前画作索引 |
+| `wallpaper_queue` | String | 剩余队列(逗号分隔 id) |
+| `wallpaper_current_id` | String | 当前画作 id |
 
 首次启动写默认值。键结构与画作来源解耦(见 §10)。
 
