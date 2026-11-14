@@ -56,4 +56,13 @@ class WallpaperSelectorTest {
         val again = sel.next(all)
         assertTrue(catalog.any { it.id == again.id })
     }
+
+    @Test
+    fun `交替形态取满一轮不重复`() {
+        val sel = WallpaperSelector(catalog, random = Random(5))
+        val vs = setOf(Wallpaper.Orientation.V, Wallpaper.Orientation.S)
+        val sh = setOf(Wallpaper.Orientation.S, Wallpaper.Orientation.H)
+        val drawn = (0 until 5).map { i -> sel.next(if (i % 2 == 0) vs else sh).id }
+        assertEquals(catalog.size, drawn.toSet().size)
+    }
 }

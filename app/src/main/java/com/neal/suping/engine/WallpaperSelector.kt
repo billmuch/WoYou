@@ -5,11 +5,16 @@ import kotlin.random.Random
 /** 洗牌队列选图:一轮不重图;按屏幕形态优先匹配画幅,耗尽回退队首。 */
 class WallpaperSelector(
     private val catalog: List<Wallpaper>,
-    private val queue: MutableList<String> = mutableListOf(),
+    queue: List<String> = emptyList(),
     private val random: Random = Random.Default
 ) {
+    private val queue: MutableList<String> = queue.toMutableList()
+
     init {
-        if (queue.isEmpty()) refill()
+        require(catalog.isNotEmpty())
+        val valid = catalog.mapTo(HashSet()) { it.id }
+        this.queue.removeAll { it !in valid }
+        if (this.queue.isEmpty()) refill()
     }
 
     val remaining: List<String> get() = queue.toList()
