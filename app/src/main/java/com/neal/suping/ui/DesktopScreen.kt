@@ -60,6 +60,8 @@ import com.neal.suping.engine.AssetDecoder
 import com.neal.suping.engine.DockSlots
 import com.neal.suping.engine.Wallpaper
 import kotlinx.coroutines.Dispatchers
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -94,6 +96,7 @@ fun DesktopScreen() {
     var zoomScale by remember { mutableFloatStateOf(1f) }
     var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    var imgDims by remember { mutableStateOf(IntSize.Zero) }
     val config = LocalConfiguration.current
     // 换画或折叠形态变化时复位
     LaunchedEffect(wallpaper?.id, config) {
@@ -112,28 +115,41 @@ fun DesktopScreen() {
             wallpaper = wallpaper,
             zoomScale = zoomScale,
             zoomOffset = zoomOffset,
+            onBitmap = { imgDims = it },
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     // 双指变换:捏合缩放 + 双指拖移;单指事件不消费,留给退出/点按手势
+                    // 缩放下限 = 整幅入屏(横幅长卷可缩小看全画),上限 6x 看局部
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         do {
                             val event = awaitPointerEvent()
                             if (event.changes.count { it.pressed } >= 2) {
-                                val newScale = (zoomScale * event.calculateZoom())
-                                    .coerceIn(1f, 6f)
-                                zoomScale = newScale
-                                if (newScale > 1f) {
-                                    val maxX = (newScale - 1f) * canvasSize.width / 2f
-                                    val maxY = (newScale - 1f) * canvasSize.height / 2f
+                                var newScale = zoomScale * event.calculateZoom()
+                                if (imgDims.width > 0 && canvasSize.width > 0) {
+                                    val cover = max(
+                                        canvasSize.width / imgDims.width.toFloat(),
+                                        canvasSize.height / imgDims.height.toFloat()
+                                    )
+                                    val contain = min(
+                                        canvasSize.width / imgDims.width.toFloat(),
+                                        canvasSize.height / imgDims.height.toFloat()
+                                    )
+                                    val minScale = (contain / cover).coerceIn(0.2f, 1f)
+                                    newScale = newScale.coerceIn(minScale, 6f)
+                                    zoomScale = newScale
+                                    val paintedW = imgDims.width * cover * newScale
+                                    val paintedH = imgDims.height * cover * newScale
+                                    val maxX = ((paintedW - canvasSize.width) / 2f).coerceAtLeast(0f)
+                                    val maxY = ((paintedH - canvasSize.height) / 2f).coerceAtLeast(0f)
                                     val pan = event.calculatePan()
                                     zoomOffset = Offset(
                                         (zoomOffset.x + pan.x).coerceIn(-maxX, maxX),
                                         (zoomOffset.y + pan.y).coerceIn(-maxY, maxY)
                                     )
                                 } else {
-                                    zoomOffset = Offset.Zero
+                                    zoomScale = newScale.coerceIn(1f, 6f)
                                 }
                                 event.changes.forEach { it.consume() }
                             }
@@ -244,6 +260,7 @@ private fun WallpaperLayer(
     wallpaper: Wallpaper?,
     zoomScale: Float,
     zoomOffset: Offset,
+    onBitmap: (IntSize) -> Unit,
     modifier: Modifier
 ) {
     val context = LocalContext.current
@@ -260,7 +277,7 @@ private fun WallpaperLayer(
                     var bmp = if (hd) AssetDecoder.decode(context, it, 8192, hd = true) else null
                     if (bmp == null) bmp = AssetDecoder.decode(context, it, target)
                     bmp?.asImageBitmap()
-                }
+                }?.also { onBitmap(IntSize(it.width, it.height)) }
             }
         }
         val bmp = bitmap
