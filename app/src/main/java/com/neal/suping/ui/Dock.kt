@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -44,8 +45,8 @@ internal fun DockBar(
     onSlotClick: (Int) -> Unit,
     onLongPressSlot: (Int) -> Unit
 ) {
-    val iconSize = if (compact) 56.dp else 64.dp
-    val spacing = if (compact) 22.dp else 30.dp
+    val iconSize = if (compact) 44.dp else 48.dp
+    val spacing = if (compact) 26.dp else 34.dp
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -89,7 +90,10 @@ private fun DockIcon(pkg: String, size: Dp, onClick: () -> Unit, onLongClick: ()
                 bitmap = drawable!!.toBitmap(px, px).asImageBitmap(),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.size(size)
+                // 圆形遮罩:自适应图标不再方角直出,更圆润柔和
+                modifier = Modifier
+                    .size(size)
+                    .clip(CircleShape)
             )
             else -> Box(
                 Modifier

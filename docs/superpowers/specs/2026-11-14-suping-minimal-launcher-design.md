@@ -59,7 +59,7 @@
 └── assets/wallpapers/    ← 内置书画包(~20 张 + wallpapers.json)
 ```
 
-折叠适配:`LocalConfiguration` 尺寸分级(等价 WindowSizeClass,少一个依赖)。折叠(compact)dock 图标 56dp;展开(medium+)图标 64dp、dock 限宽居中,均底部对齐。
+折叠适配:`LocalConfiguration` 尺寸分级(等价 WindowSizeClass,少一个依赖)。折叠(compact)dock 图标 44dp;展开(medium+)图标 48dp、dock 限宽居中,均底部对齐。图标统一圆形遮罩(自适应图标不方角直出)。系统导航条隐藏(底部上滑临时唤出)。
 
 包可见性:`<queries>` 声明 MAIN/LAUNCHER intent,无需 `QUERY_ALL_PACKAGES` 即可枚举可启动应用。
 
