@@ -3,6 +3,9 @@ package com.neal.suping.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
@@ -75,6 +78,7 @@ fun DesktopScreen() {
     var showExitDialog by remember { mutableStateOf(false) }
     var totalDrag by remember { mutableFloatStateOf(0f) }
     val thresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
+    var iconsVisible by remember { mutableStateOf(true) }
 
     Box(
         modifier = Modifier
@@ -98,6 +102,8 @@ fun DesktopScreen() {
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
+                        // 单击壁纸:切换 dock 图标显示/隐藏(纯净模式)
+                        onTap = { iconsVisible = !iconsVisible },
                         onLongPress = {
                             val empty = slots.indexOfFirst { it.isEmpty() }
                             if (empty >= 0) {
@@ -110,7 +116,12 @@ fun DesktopScreen() {
                 }
         )
 
-        Column(Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visible = iconsVisible,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.weight(1f))
             Box(
                 modifier = Modifier
@@ -139,6 +150,7 @@ fun DesktopScreen() {
                     },
                     onLongPressSlot = { i -> pickerSlot = i }
                 )
+            }
             }
         }
     }

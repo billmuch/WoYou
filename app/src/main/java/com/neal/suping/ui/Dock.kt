@@ -45,8 +45,9 @@ internal fun DockBar(
     onSlotClick: (Int) -> Unit,
     onLongPressSlot: (Int) -> Unit
 ) {
-    val iconSize = if (compact) 44.dp else 48.dp
-    val spacing = if (compact) 26.dp else 34.dp
+    val iconSize = if (compact) 22.dp else 24.dp
+    val hitSize = if (compact) 44.dp else 48.dp // 触控区保持,视觉小不影响点按
+    val spacing = if (compact) 24.dp else 30.dp
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -56,6 +57,7 @@ internal fun DockBar(
             DockIcon(
                 pkg = pkg,
                 size = iconSize,
+                hitSize = hitSize,
                 onClick = { onSlotClick(i) },
                 onLongClick = { onLongPressSlot(i) }
             )
@@ -64,7 +66,13 @@ internal fun DockBar(
 }
 
 @Composable
-private fun DockIcon(pkg: String, size: Dp, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun DockIcon(
+    pkg: String,
+    size: Dp,
+    hitSize: Dp,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
     val context = LocalContext.current
     // 显式像素尺寸:畸形第三方图标(超大/≤0 内在尺寸)不至于崩溃或 OOM
     val px = with(LocalDensity.current) { size.roundToPx() }
@@ -76,7 +84,7 @@ private fun DockIcon(pkg: String, size: Dp, onClick: () -> Unit, onLongClick: ()
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(size)
+            .size(hitSize)
             .pointerInput(pkg) {
                 detectTapGestures(
                     onTap = { onClick() },
