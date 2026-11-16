@@ -65,6 +65,29 @@ class RotationController(
         }
     }
 
+    /** 手动浏览:按目录序前进/后退 [step] 步(循环),同步锁屏并持久化,不扰动轮换队列。 */
+    fun browse(step: Int) {
+        val cur = _current.value ?: return
+        val idx = catalog.indexOfFirst { it.id == cur.id }
+        if (idx < 0) return
+        val next = catalog[(idx + step).mod(catalog.size)]
+        if (!rotating.compareAndSet(false, true)) return
+        scope.launch(Dispatchers.IO) {
+            try {
+                _current.value = next
+                repo.saveCurrentId(next.id)
+                val size = displaySize()
+                val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
+                if (bmp != null) {
+                    setWallpapers(bmp)
+                    bmp.recycle()
+                }
+            } finally {
+                rotating.set(false)
+            }
+        }
+    }
+
     private suspend fun advance(sel: WallpaperSelector) {
         val size = displaySize()
         val preferred = OrientationPolicy.preferredFor(size.x, size.y)

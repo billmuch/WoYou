@@ -50,4 +50,9 @@ class SettingsRepository(private val context: Context) {
             it[Keys.CURRENT_ID] = currentId
         }
     }
+
+    /** 手动浏览换图:只更新当前 id,不扰动轮换队列。 */
+    suspend fun saveCurrentId(currentId: String) {
+        context.dataStore.edit { it[Keys.CURRENT_ID] = currentId }
+    }
 }

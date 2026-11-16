@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -85,6 +86,7 @@ fun DesktopScreen() {
 
     var showExitDialog by remember { mutableStateOf(false) }
     var totalDrag by remember { mutableFloatStateOf(0f) }
+    var totalDx by remember { mutableFloatStateOf(0f) }
     val thresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
     var iconsVisible by remember { mutableStateOf(true) }
 
@@ -147,6 +149,20 @@ fun DesktopScreen() {
                         },
                         onDragCancel = { totalDrag = 0f }
                     ) { _, dy -> totalDrag += dy }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { totalDx = 0f },
+                        onDragEnd = {
+                            // 1 倍时左右滑动按目录序换图;放大时单指横滑不动作(平移是双指)
+                            if (zoomScale <= 1.01f) {
+                                if (totalDx <= -thresholdPx) app.rotationController.browse(+1)
+                                else if (totalDx >= thresholdPx) app.rotationController.browse(-1)
+                            }
+                            totalDx = 0f
+                        },
+                        onDragCancel = { totalDx = 0f }
+                    ) { _, dx -> totalDx += dx }
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
