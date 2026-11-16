@@ -20,6 +20,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // 个人侧载:release 也用调试签名,可与 debug 构建互相覆盖安装
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
