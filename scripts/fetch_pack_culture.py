@@ -79,13 +79,29 @@ def process_image(raw, path):
     return im.size
 
 
+def load_existing(img_dir):
+    """断点续传:读取已有 pack.json,已下载的 id 直接复用。"""
+    manifest = os.path.join(OUT, "pack.json")
+    if not os.path.isfile(manifest):
+        return {}
+    try:
+        pack = json.load(open(manifest, encoding="utf-8"))
+        return {e["id"]: e for e in pack.get("entries", [])
+                if os.path.isfile(os.path.join(img_dir, e["file"]))}
+    except Exception:
+        return {}
+
+
 def main():
     target = 85
     if "--count" in sys.argv:
         target = int(sys.argv[sys.argv.index("--count") + 1])
     img_dir = os.path.join(OUT, "images")
     os.makedirs(img_dir, exist_ok=True)
-    entries = []
+    existing = load_existing(img_dir)
+    entries = list(existing.values())
+    print(f"续传:已有 {len(entries)} 幅")
+    have = set(existing.keys())
 
     # ── Cleveland:全部法书 + 各主题中国画 ──
     cle_seen = set()
@@ -107,6 +123,8 @@ def main():
                 continue
             cle_seen.add(a["id"])
             fid = f"cle-{a['id']}"
+            if fid in have:
+                continue
             path = os.path.join(img_dir, fid + ".jpg")
             try:
                 raw = http_bytes(tier["url"])
@@ -136,11 +154,11 @@ def main():
     print(f"-- Cleveland 法书 {n_call}")
     n_paint = 0
     for theme, want in CLE_PAINTING_THEMES:
+        if len(entries) >= target:
+            break
         n_paint += cle_fetch(
             {"type": "Painting", "q": theme, "culture": "China"}, want)
-        print(f"-- Cleveland 主题'{theme}' 累计画作 {n_paint}")
-        if n_call + n_paint >= target - 15:
-            break
+        print(f"-- Cleveland 主题'{theme}' 累计画作 {n_paint} 总数 {len(entries)}")
 
     # ── Met:补书法(v1.1 检索 + 逐件过滤 Calligraphy/CC0)──
     met_ids = []
@@ -164,6 +182,8 @@ def main():
                 and (o.get("culture") or "").lower().startswith("china")):
             continue
         fid = f"met2-{oid}"
+        if fid in have:
+            continue
         path = os.path.join(img_dir, fid + ".jpg")
         try:
             raw = http_bytes(o["primaryImage"])

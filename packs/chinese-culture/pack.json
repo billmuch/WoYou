@@ -1,0 +1,928 @@
+{
+ "pack": "chinese-culture",
+ "name": "中国文化",
+ "version": 1,
+ "description": "中国书法与绘画 85+ 幅(Cleveland/Met CC0)",
+ "entries": [
+  {
+   "id": "cle-136951",
+   "file": "cle-136951.jpg",
+   "title": "王維詩",
+   "title_en": "Poem by Wang Wei in the Cursive Script Style",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-162869",
+   "file": "cle-162869.jpg",
+   "title": "吟風一樣松",
+   "title_en": "Calligraphy in Semi-Cursive Style (xing-caoshu)",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-162868",
+   "file": "cle-162868.jpg",
+   "title": "Calligraphy in Semi-Cursive Style (xing-caoshu)",
+   "title_en": "Calligraphy in Semi-Cursive Style (xing-caoshu)",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-668916",
+   "file": "cle-668916.jpg",
+   "title": "對聯書法",
+   "title_en": "Right Scroll from Calligraphy Couplet",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-543423",
+   "file": "cle-543423.jpg",
+   "title": "對聯書法",
+   "title_en": "Calligraphy Couplet",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-668914",
+   "file": "cle-668914.jpg",
+   "title": "對聯書法",
+   "title_en": "Left Scroll from Calligraphy Couplet",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160290",
+   "file": "cle-160290.jpg",
+   "title": "行楷 書",
+   "title_en": "Poem on Imperial Gift of an Embroidered Silk: Calligraphy in Running-Standard Script (xingkaishu)",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-162091",
+   "file": "cle-162091.jpg",
+   "title": "Calligraphy in Running Style based on Wang Bo's Essay on Tengwang Pavilion",
+   "title_en": "Calligraphy in Running Style based on Wang Bo's Essay on Tengwang Pavilion",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149416",
+   "file": "cle-149416.jpg",
+   "title": "Poem",
+   "title_en": "Poem",
+   "author": "",
+   "type": "Calligraphy",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142642",
+   "file": "cle-142642.jpg",
+   "title": "春景圖",
+   "title_en": "Spring Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132908",
+   "file": "cle-132908.jpg",
+   "title": "仿郭忠恕山水",
+   "title_en": "Landscape after Guo Zhongshu",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160947",
+   "file": "cle-160947.jpg",
+   "title": "牧牛圖",
+   "title_en": "Herdboys and Buffalo in Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-154086",
+   "file": "cle-154086.jpg",
+   "title": "Landscape with Woodcutters Returning Home",
+   "title_en": "Landscape with Woodcutters Returning Home",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160948",
+   "file": "cle-160948.jpg",
+   "title": "牧牛圖",
+   "title_en": "Herdboys and Buffalo in Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132016",
+   "file": "cle-132016.jpg",
+   "title": "仿倪瓚設色山水圖",
+   "title_en": "Landscape after Ni Zan",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149606",
+   "file": "cle-149606.jpg",
+   "title": "Paintings after Ancient Masters: Landscape in the Style of Ni Zan",
+   "title_en": "Paintings after Ancient Masters: Landscape in the Style of Ni Zan",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132926",
+   "file": "cle-132926.jpg",
+   "title": "Landscape Album in Various Styles: The Stream of Wuling",
+   "title_en": "Landscape Album in Various Styles: The Stream of Wuling",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-129861",
+   "file": "cle-129861.jpg",
+   "title": "春郊回雁圖",
+   "title_en": "Landscape with Flying Geese",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-144286",
+   "file": "cle-144286.jpg",
+   "title": "仿董巨山水圖",
+   "title_en": "Landscape in the Style of Dong Yuan and Juran",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-150932",
+   "file": "cle-150932.jpg",
+   "title": "Landscape Ink-Play",
+   "title_en": "Landscape Ink-Play",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149614",
+   "file": "cle-149614.jpg",
+   "title": "Paintings after Ancient Masters: Portrait of Zhongqing in a Landscape",
+   "title_en": "Paintings after Ancient Masters: Portrait of Zhongqing in a Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-135836",
+   "file": "cle-135836.jpg",
+   "title": "溪山蘭若圖",
+   "title_en": "Buddhist Retreat by Stream and Mountains",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149613",
+   "file": "cle-149613.jpg",
+   "title": "Paintings after Ancient Masters: Daoist and Crane in Autumn Landscape",
+   "title_en": "Paintings after Ancient Masters: Daoist and Crane in Autumn Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-130496",
+   "file": "cle-130496.jpg",
+   "title": "風竹圖",
+   "title_en": "Bamboo in the Wind",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-150710",
+   "file": "cle-150710.jpg",
+   "title": "Ink Bamboo",
+   "title_en": "Ink Bamboo",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-543409",
+   "file": "cle-543409.jpg",
+   "title": "墨竹雪圖",
+   "title_en": "Bamboo in Snow",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-150728",
+   "file": "cle-150728.jpg",
+   "title": "Bamboo in Four Seasons: Summer",
+   "title_en": "Bamboo in Four Seasons: Summer",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152548",
+   "file": "cle-152548.jpg",
+   "title": "竹蟲圖",
+   "title_en": "Insects and Bamboo",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-140153",
+   "file": "cle-140153.jpg",
+   "title": "竹蟲圖",
+   "title_en": "Bamboo and Insects",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152556",
+   "file": "cle-152556.jpg",
+   "title": "白梅與禽",
+   "title_en": "Bird on a Flowering Branch",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-145907",
+   "file": "cle-145907.jpg",
+   "title": "萱蝶圖",
+   "title_en": "Lily and Butterflies",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-147930",
+   "file": "cle-147930.jpg",
+   "title": "春柳聚禽圖",
+   "title_en": "Birds Gather under the Spring Willow",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152551",
+   "file": "cle-152551.jpg",
+   "title": "Birds on a Peach Branch",
+   "title_en": "Birds on a Peach Branch",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149880",
+   "file": "cle-149880.jpg",
+   "title": "三友百禽圖",
+   "title_en": "A Hundred Birds and the Three Friends",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149619",
+   "file": "cle-149619.jpg",
+   "title": "Paintings after Ancient Masters: A Bird and Peach-Blossom Branch",
+   "title_en": "Paintings after Ancient Masters: A Bird and Peach-Blossom Branch",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160133",
+   "file": "cle-160133.jpg",
+   "title": "秋景鶉雀圖",
+   "title_en": "Quails and Sparrows in an Autumn Scene",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-143318",
+   "file": "cle-143318.jpg",
+   "title": "Sleeping Bird on a Prunus Branch",
+   "title_en": "Sleeping Bird on a Prunus Branch",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-143462",
+   "file": "cle-143462.jpg",
+   "title": "墨花圖",
+   "title_en": "Ink Flowers",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-159726",
+   "file": "cle-159726.jpg",
+   "title": "海棠圖",
+   "title_en": "Flowering Crab Apple",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-141200",
+   "file": "cle-141200.jpg",
+   "title": "蘆葉達磨圖",
+   "title_en": "Bodhidharma Crossing the Yangzi on a Reed",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-145430",
+   "file": "cle-145430.jpg",
+   "title": "墨梅圖",
+   "title_en": "Ink Plum",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-148237",
+   "file": "cle-148237.jpg",
+   "title": "山水花鳥圖冊",
+   "title_en": "Album of Miscellaneous Subjects, Leaf 2",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-94611",
+   "file": "cle-94611.jpg",
+   "title": "花石圖",
+   "title_en": "Flowers and Rocks",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-143238",
+   "file": "cle-143238.jpg",
+   "title": "Desk Album: Flower and Bird Paintings",
+   "title_en": "Desk Album: Flower and Bird Paintings",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-143237",
+   "file": "cle-143237.jpg",
+   "title": "五色芍藥圖",
+   "title_en": "Herbaceous Peony",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142579",
+   "file": "cle-142579.jpg",
+   "title": "秦淮憶舊圖冊",
+   "title_en": "Reminiscences of Qinhuai River",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149415",
+   "file": "cle-149415.jpg",
+   "title": "早秋夜泊圖",
+   "title_en": "Boats at Anchor on West Lake at the City Gate",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-155051",
+   "file": "cle-155051.jpg",
+   "title": "文殊菩薩",
+   "title_en": "Manjushri",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-134610",
+   "file": "cle-134610.jpg",
+   "title": "The Hunt",
+   "title_en": "The Hunt",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-163124",
+   "file": "cle-163124.jpg",
+   "title": "Album of Daoist and Buddhist Themes: Procession of Daoist Deities: Leaf 26",
+   "title_en": "Album of Daoist and Buddhist Themes: Procession of Daoist Deities: Leaf 26",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-134607",
+   "file": "cle-134607.jpg",
+   "title": "The Kill",
+   "title_en": "The Kill",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-136759",
+   "file": "cle-136759.jpg",
+   "title": "One Hundred Children at Play",
+   "title_en": "One Hundred Children at Play",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-163139",
+   "file": "cle-163139.jpg",
+   "title": "Album of Daoist and Buddhist Themes: Procession of Daoist Deities: Leaf 4",
+   "title_en": "Album of Daoist and Buddhist Themes: Procession of Daoist Deities: Leaf 4",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152822",
+   "file": "cle-152822.jpg",
+   "title": "Elephant, Horse, and Hare",
+   "title_en": "Elephant, Horse, and Hare",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-95171",
+   "file": "cle-95171.jpg",
+   "title": "騎馬狩獵",
+   "title_en": "Hunting on Horses",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149590",
+   "file": "cle-149590.jpg",
+   "title": "塞上野趣圖",
+   "title_en": "A Vignette of Life on the Frontier",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149791",
+   "file": "cle-149791.jpg",
+   "title": "青弁圖",
+   "title_en": "Mt. Qingbian",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160135",
+   "file": "cle-160135.jpg",
+   "title": "溪山漁隱圖",
+   "title_en": "Fishermen-Hermits in Stream and Mountain",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142641",
+   "file": "cle-142641.jpg",
+   "title": "五洩山",
+   "title_en": "The Mountain of Five Cataracts",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160737",
+   "file": "cle-160737.jpg",
+   "title": "洞山",
+   "title_en": "Mt. Dong (Grotto Mountain)",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-148362",
+   "file": "cle-148362.jpg",
+   "title": "夢遊天台圖",
+   "title_en": "Dream Journey to Mt. Tiantai",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160137",
+   "file": "cle-160137.jpg",
+   "title": "仙山圖",
+   "title_en": "Mountains of the Immortals",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160734",
+   "file": "cle-160734.jpg",
+   "title": "鳳凰山",
+   "title_en": "Mt. Fenghuang (Mt. Phoenix)",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-163145",
+   "file": "cle-163145.jpg",
+   "title": "道佛圖冊: 搜山圖冊頁",
+   "title_en": "Album of Daoist and Buddhist Themes: Search the Mountain: Leaf 45",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149413",
+   "file": "cle-149413.jpg",
+   "title": "江村漁樂圖",
+   "title_en": "River Village:  Fisherman's Joy",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-145426",
+   "file": "cle-145426.jpg",
+   "title": "江村風雨圖",
+   "title_en": "River Village in a Rainstorm",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142578",
+   "file": "cle-142578.jpg",
+   "title": "秦淮憶舊圖冊",
+   "title_en": "Reminiscences of Qinhuai River",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152832",
+   "file": "cle-152832.jpg",
+   "title": "River Landscape",
+   "title_en": "River Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142571",
+   "file": "cle-142571.jpg",
+   "title": "秦淮憶舊圖冊",
+   "title_en": "Reminiscences of Qinhuai River",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142573",
+   "file": "cle-142573.jpg",
+   "title": "秦淮憶舊圖冊",
+   "title_en": "Reminiscences of Qinhuai River",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152549",
+   "file": "cle-152549.jpg",
+   "title": "Willows",
+   "title_en": "Willows",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-142572",
+   "file": "cle-142572.jpg",
+   "title": "秦淮憶舊圖冊",
+   "title_en": "Reminiscences of Qinhuai River",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "met2-40188",
+   "file": "met2-40188.jpg",
+   "title": "Quatrain on Late Spring",
+   "title_en": "Quatrain on Late Spring",
+   "author": "Emperor Lizong",
+   "type": "Calligraphy",
+   "orientation": "S",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "met2-829393",
+   "file": "met2-829393.jpg",
+   "title": "Chinese Poem on Zen Meditation",
+   "title_en": "Chinese Poem on Zen Meditation",
+   "author": "Feiyin Tongrong",
+   "type": "Calligraphy",
+   "orientation": "H",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "met2-39919",
+   "file": "met2-39919.jpg",
+   "title": "Poem Written in a Boat on the Wu River",
+   "title_en": "Poem Written in a Boat on the Wu River",
+   "author": "Mi Fu",
+   "type": "Calligraphy",
+   "orientation": "H",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "met2-45777",
+   "file": "met2-45777.jpg",
+   "title": "Awaiting the Emperor's Return from the Southern Suburbs",
+   "title_en": "Awaiting the Emperor's Return from the Southern Suburbs",
+   "author": "Wen Zhengming",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "met2-40180",
+   "file": "met2-40180.jpg",
+   "title": "Quatrain by Meng Haoran",
+   "title_en": "Quatrain by Meng Haoran",
+   "author": "Emperor Lizong",
+   "type": "Calligraphy",
+   "orientation": "S",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "met2-853686",
+   "file": "met2-853686.jpg",
+   "title": "Transcription of Three of Cao Tang’s “Smaller Wandering Immortal Poems”",
+   "title_en": "Transcription of Three of Cao Tang’s “Smaller Wandering Immortal Poems”",
+   "author": "Da Chongguang",
+   "type": "Calligraphy",
+   "orientation": "V",
+   "source": "The Met (CC0)"
+  },
+  {
+   "id": "cle-130219",
+   "file": "cle-130219.jpg",
+   "title": "仿荊關山水",
+   "title_en": "Landscape after Jing Hao and Guan Tong",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132930",
+   "file": "cle-132930.jpg",
+   "title": "四季山水圖冊",
+   "title_en": "Landscape Album in Various Styles: Landscape after Mi Fei",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-173659",
+   "file": "cle-173659.jpg",
+   "title": "遠望南山",
+   "title_en": "Landscape with Poet Tao Yuanming (365–472 CE)",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-95208",
+   "file": "cle-95208.jpg",
+   "title": "山水圖",
+   "title_en": "Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-95209",
+   "file": "cle-95209.jpg",
+   "title": "山水圖",
+   "title_en": "Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-160946",
+   "file": "cle-160946.jpg",
+   "title": "牧牛圖",
+   "title_en": "Herdboys and Buffalo in Landscapes",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-95207",
+   "file": "cle-95207.jpg",
+   "title": "山水圖",
+   "title_en": "Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132924",
+   "file": "cle-132924.jpg",
+   "title": "四季山水圖冊",
+   "title_en": "Landscape Album in Various Styles: Spring Plowing",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-95206",
+   "file": "cle-95206.jpg",
+   "title": "山水圖",
+   "title_en": "Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152828",
+   "file": "cle-152828.jpg",
+   "title": "Landscape after Mi Fu",
+   "title_en": "Landscape after Mi Fu",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-149610",
+   "file": "cle-149610.jpg",
+   "title": "Paintings after Ancient Masters: Autumn Landscape",
+   "title_en": "Paintings after Ancient Masters: Autumn Landscape",
+   "author": "",
+   "type": "Painting",
+   "orientation": "S",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132928",
+   "file": "cle-132928.jpg",
+   "title": "Landscape Album in Various Styles: Traveling in Autumn Mountains",
+   "title_en": "Landscape Album in Various Styles: Traveling in Autumn Mountains",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-132931",
+   "file": "cle-132931.jpg",
+   "title": "Landscape Album in Various Styles: Pleasure in a Mountain Brook",
+   "title_en": "Landscape Album in Various Styles: Pleasure in a Mountain Brook",
+   "author": "",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "Cleveland Museum of Art (CC0)"
+  },
+  {
+   "id": "cle-152827",
+   "file": "cle-152827.jpg",
+   "title": "Landscape in the Manner of Ma Yuan",
+   "title_en": "Landscape in the Manner of Ma Yuan",
+   "author": "",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "Cleveland Museum of Art (CC0)"
+  }
+ ]
+}
