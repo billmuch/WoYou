@@ -16,7 +16,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -49,6 +48,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -90,8 +90,6 @@ fun DesktopScreen() {
     }
 
     var showExitDialog by remember { mutableStateOf(false) }
-    var totalDrag by remember { mutableFloatStateOf(0f) }
-    var totalDx by remember { mutableFloatStateOf(0f) }
     val thresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
     var iconsVisible by remember { mutableStateOf(true) }
 
@@ -223,30 +221,79 @@ fun DesktopScreen() {
                         }
                     }
                 }
-                .pointerInput(thresholdPx) {
-                    detectVerticalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onDragEnd = {
-                            if (!multiTouch && -totalDrag >= thresholdPx) showExitDialog = true
-                            totalDrag = 0f
-                        },
-                        onDragCancel = { totalDrag = 0f }
-                    ) { _, dy -> if (!multiTouch) totalDrag += dy }
-                }
+                // 统一单指手势:放大态=平移(顶边后继续横向拉=翻页);常态=上滑退出/横滑换图
                 .pointerInput(Unit) {
-                    detectHorizontalDragGestures(
-                        onDragStart = { totalDx = 0f },
-                        onDragEnd = {
-                            // 仅在未超越铺满且非多指时左右滑动换图
-                            val eff = if (z < 0f) zCover else z
-                            if (!multiTouch && eff <= zCover + 0.02f) {
-                                if (totalDx <= -thresholdPx) app.rotationController.browse(+1)
-                                else if (totalDx >= thresholdPx) app.rotationController.browse(-1)
+                    awaitEachGesture {
+                        val first = awaitFirstDown(requireUnconsumed = false)
+                        if (multiTouch) return@awaitEachGesture
+                        var totalX = 0f
+                        var totalY = 0f
+                        var panned = false
+                        var overX = 0f
+                        loop@ while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.changes.count { it.pressed } >= 2) break@loop // 转多指,交出
+                            val ch = event.changes.firstOrNull { it.id == first.id } ?: break@loop
+                            if (!ch.pressed) break@loop // 抬起,结算
+                            if (imgDims.width <= 0 || canvasSize.width <= 0) break@loop
+                            val cw = canvasSize.width.toFloat()
+                            val chh = canvasSize.height.toFloat()
+                            val iw = imgDims.width.toFloat()
+                            val ih = imgDims.height.toFloat()
+                            val ct = min(cw / iw, chh / ih)
+                            val cv = max(cw / iw, chh / ih)
+                            val zc = (cv / ct).coerceIn(1f, 6f)
+                            val zEff = (if (z < 0f) zc else z).coerceIn(1f, 6f)
+                            val zoomed = zEff > zc + 0.02f
+                            val dx = ch.positionChange().x
+                            val dy = ch.positionChange().y
+                            if (zoomed) {
+                                panned = true
+                                val ls = ct * zEff
+                                val mX = ((iw * ls - cw) / 2f).coerceAtLeast(0f)
+                                val mY = ((ih * ls - chh) / 2f).coerceAtLeast(0f)
+                                val proposedX = zoomOffset.x + dx
+                                // 顶到边界后继续拉的溢出量累积,松手判定翻页
+                                if (proposedX > mX) overX += proposedX - mX
+                                if (proposedX < -mX) overX += proposedX + mX
+                                zoomOffset = Offset(
+                                    proposedX.coerceIn(-mX, mX),
+                                    (zoomOffset.y + dy).coerceIn(-mY, mY)
+                                )
+                                ch.consume()
+                            } else {
+                                totalX += dx
+                                totalY += dy
+                                if (kotlin.math.abs(totalX) > 8f || kotlin.math.abs(totalY) > 8f) {
+                                    ch.consume()
+                                }
                             }
-                            totalDx = 0f
-                        },
-                        onDragCancel = { totalDx = 0f }
-                    ) { _, dx -> if (!multiTouch) totalDx += dx }
+                        }
+                        // 松手结算
+                        if (imgDims.width > 0 && canvasSize.width > 0) {
+                            val cw = canvasSize.width.toFloat()
+                            val chh = canvasSize.height.toFloat()
+                            val iw = imgDims.width.toFloat()
+                            val ih = imgDims.height.toFloat()
+                            val ct = min(cw / iw, chh / ih)
+                            val cv = max(cw / iw, chh / ih)
+                            val zc = (cv / ct).coerceIn(1f, 6f)
+                            val zEff = (if (z < 0f) zc else z).coerceIn(1f, 6f)
+                            if (panned) {
+                                // 顶边后继续横向拉:方向与常规换图一致(左拉=下一幅)
+                                if (overX <= -thresholdPx) app.rotationController.browse(+1)
+                                else if (overX >= thresholdPx) app.rotationController.browse(-1)
+                            } else if (zEff <= zc + 0.02f) {
+                                if (-totalY >= thresholdPx && -totalY >= kotlin.math.abs(totalX)) {
+                                    showExitDialog = true
+                                } else if (totalX <= -thresholdPx) {
+                                    app.rotationController.browse(+1)
+                                } else if (totalX >= thresholdPx) {
+                                    app.rotationController.browse(-1)
+                                }
+                            }
+                        }
+                    }
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(

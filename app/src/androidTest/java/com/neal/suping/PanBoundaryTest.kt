@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
@@ -82,8 +83,8 @@ class PanBoundaryTest {
         assertTrue("放大后 z=$z0 应>zcover=$zc", z0 > zc + 0.05f)
         shot("pan_0_zoomed.png")
 
-        // 连续向右下平移到极限
-        twoFingerPan(-600f, 0f)   // 手指向左移 = 画面向左 = 视口向右
+        // 双指平移到极限
+        twoFingerPan(-600f, 0f)
         shot("pan_1_right.png")
         twoFingerPan(-600f, 0f)
         shot("pan_2_right.png")
@@ -92,5 +93,47 @@ class PanBoundaryTest {
         twoFingerPan(0f, -600f)
         shot("pan_4_down.png")
         Thread.sleep(500)
+    }
+
+    /** 放大态:单指平移;顶到边界继续横向拉 = 翻页。 */
+    @Test
+    fun singleFingerPanAndEdgeBrowse() {
+        Thread.sleep(3000)
+        // 放大
+        rule.onRoot().performTouchInput {
+            val w = width.toFloat()
+            val h = height.toFloat()
+            pinch(
+                start0 = Offset(w * 0.45f, h * 0.5f),
+                end0 = Offset(w * 0.08f, h * 0.5f),
+                start1 = Offset(w * 0.55f, h * 0.5f),
+                end1 = Offset(w * 0.92f, h * 0.5f),
+                durationMillis = 1200
+            )
+        }
+        Thread.sleep(1800)
+        val (z0, zc0) = readZ()
+        assertTrue("放大后 z=$z0 应>zcover=$zc0", z0 > zc0 + 0.05f)
+
+        // 单指小拖:应平移(偏移变化)且不翻页
+        rule.onRoot().performTouchInput {
+            swipe(start = Offset(width * 0.5f, height * 0.5f), end = Offset(width * 0.35f, height * 0.5f), durationMillis = 400)
+        }
+        Thread.sleep(800)
+        val (z1, zc1) = readZ()
+        assertTrue("单指拖后仍应放大 z=$z1 zc=$zc1", z1 > zc1 + 0.05f)
+        shot("sf_pan_1.png")
+
+        // 单指连续大力向左拖:累积到边界后溢出 → 翻页 → 新画复位铺满(z==zcover)
+        repeat(5) {
+            rule.onRoot().performTouchInput {
+                swipe(start = Offset(width * 0.85f, height * 0.5f), end = Offset(width * 0.1f, height * 0.5f), durationMillis = 400)
+            }
+            Thread.sleep(600)
+        }
+        Thread.sleep(1500)
+        val (z2, zc2) = readZ()
+        assertTrue("顶边翻页后应复位铺满 z=$z2 zc=$zc2", z2 <= zc2 + 0.05f)
+        shot("sf_browse.png")
     }
 }
