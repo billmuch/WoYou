@@ -62,10 +62,11 @@ import com.neal.suping.engine.AssetDecoder
 import com.neal.suping.engine.DockSlots
 import com.neal.suping.engine.Wallpaper
 import kotlinx.coroutines.Dispatchers
-import kotlin.math.max
-import kotlin.math.min
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.min
 
 @Composable
 fun DesktopScreen() {
@@ -94,67 +95,52 @@ fun DesktopScreen() {
     val thresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
     var iconsVisible by remember { mutableStateOf(true) }
 
-    // 双指缩放/平移壁纸,赏画局部
-    var zoomScale by remember { mutableFloatStateOf(1f) }
+    // ═══ 缩放模型:z 以「整幅入屏」为 1 倍,zCover 为「铺满裁切」,范围 [1, 6] ═══
+    // z = -1 表示未定(按铺满显示,桌面默认观感)
+    var z by remember { mutableFloatStateOf(-1f) }
     var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var imgDims by remember { mutableStateOf(IntSize.Zero) }
+    // 多指手势进行中:抑制单指滑动(退出/换图),避免双指张合被误判
+    var multiTouch by remember { mutableStateOf(false) }
     val animScope = rememberCoroutineScope()
-    var snapJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var snapJob by remember { mutableStateOf<Job?>(null) }
     val config = LocalConfiguration.current
 
-    // 渲染钳制:无论状态历史如何(吸附动画/换画竞态/HD切换),显示值永远落在 [整幅, 6x]
-    val minScale = if (imgDims.width > 0 && canvasSize.width > 0) {
-        val cover = max(
+    val dimsOk = imgDims.width > 0 && canvasSize.width > 0
+    val contain = if (dimsOk) {
+        min(
             canvasSize.width / imgDims.width.toFloat(),
             canvasSize.height / imgDims.height.toFloat()
         )
-        val contain = min(
-            canvasSize.width / imgDims.width.toFloat(),
-            canvasSize.height / imgDims.height.toFloat()
-        )
-        (contain / cover).coerceIn(0.2f, 1f)
     } else 1f
-    val renderScale = zoomScale.coerceIn(minScale, 6f)
-    val renderMaxX = if (imgDims.width > 0 && canvasSize.width > 0) {
-        val cover = max(
+    val cover = if (dimsOk) {
+        max(
             canvasSize.width / imgDims.width.toFloat(),
             canvasSize.height / imgDims.height.toFloat()
         )
-        ((imgDims.width * cover * renderScale - canvasSize.width) / 2f).coerceAtLeast(0f)
+    } else 1f
+    val zCover = (cover / contain).coerceIn(1f, 6f)
+    // 渲染终钳制:每帧按当前尺寸推导,不信任何状态历史
+    val zr = (if (z < 0f) zCover else z).coerceIn(1f, 6f)
+    val layerScale = contain * zr
+    val renderMaxX = if (dimsOk) {
+        ((imgDims.width * layerScale - canvasSize.width) / 2f).coerceAtLeast(0f)
     } else 0f
-    val renderMaxY = if (imgDims.width > 0 && canvasSize.width > 0) {
-        val cover = max(
-            canvasSize.width / imgDims.width.toFloat(),
-            canvasSize.height / imgDims.height.toFloat()
-        )
-        ((imgDims.height * cover * renderScale - canvasSize.height) / 2f).coerceAtLeast(0f)
+    val renderMaxY = if (dimsOk) {
+        ((imgDims.height * layerScale - canvasSize.height) / 2f).coerceAtLeast(0f)
     } else 0f
     val renderOffset = Offset(
         zoomOffset.x.coerceIn(-renderMaxX, renderMaxX),
         zoomOffset.y.coerceIn(-renderMaxY, renderMaxY)
     )
-    // 换画或折叠形态变化时复位
+    // 放大超过铺满 1.2 倍才需要原图(HD);整幅/铺满用基础图即可
+    val hdWanted = zr > zCover * 1.2f
+
+    // 换画或折叠形态变化时复位为铺满
     LaunchedEffect(wallpaper?.id, config) {
-        android.util.Log.d("ZDBG", "reset: wp=${wallpaper?.id}")
-        zoomScale = 1f
+        z = -1f
         zoomOffset = Offset.Zero
-    }
-    // 图像/画布尺寸更新时,按新下限重新钳制(修复换画瞬间用旧尺寸算下限的残留)
-    LaunchedEffect(imgDims, canvasSize) {
-        if (imgDims.width > 0 && canvasSize.width > 0) {
-            val cover = max(
-                canvasSize.width / imgDims.width.toFloat(),
-                canvasSize.height / imgDims.height.toFloat()
-            )
-            val contain = min(
-                canvasSize.width / imgDims.width.toFloat(),
-                canvasSize.height / imgDims.height.toFloat()
-            )
-            val minScale = (contain / cover).coerceIn(0.2f, 1f)
-            android.util.Log.d("ZDBG", "heal: $zoomScale -> ${zoomScale.coerceIn(minScale, 6f)} min=$minScale dims=$imgDims")
-            zoomScale = zoomScale.coerceIn(minScale, 6f)
-        }
     }
 
     Box(
@@ -166,74 +152,73 @@ fun DesktopScreen() {
         // 手势挂壁纸层,且 dock 条吸收竖向拖动:dock 区域上滑不触发退出
         WallpaperLayer(
             wallpaper = wallpaper,
-            zoomScale = renderScale,
-            zoomOffset = renderOffset,
+            layerScale = layerScale,
+            layerOffset = renderOffset,
+            hd = hdWanted,
             onBitmap = { imgDims = it },
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     // 双指变换:捏合缩放 + 双指拖移;单指事件不消费,留给退出/点按手势
-                    // 缩放下限 = 整幅入屏(横幅长卷可缩小看全画),上限 6x 看局部
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         var twoFinger = false
-                        var gestureStartScale = 1f
+                        var startZ = 1f
+                        fun nowCover(): Float {
+                            if (imgDims.width <= 0 || canvasSize.width <= 0) return 1f
+                            val c = max(
+                                canvasSize.width / imgDims.width.toFloat(),
+                                canvasSize.height / imgDims.height.toFloat()
+                            )
+                            val t = min(
+                                canvasSize.width / imgDims.width.toFloat(),
+                                canvasSize.height / imgDims.height.toFloat()
+                            )
+                            return (c / t).coerceIn(1f, 6f)
+                        }
                         do {
                             val event = awaitPointerEvent()
                             if (event.changes.count { it.pressed } >= 2) {
                                 if (!twoFinger) {
                                     snapJob?.cancel()
                                     twoFinger = true
-                                    gestureStartScale = zoomScale
+                                    multiTouch = true
+                                    startZ = if (z < 0f) nowCover() else z
                                 }
-                                var newScale = zoomScale * event.calculateZoom()
+                                val cur = if (z < 0f) nowCover() else z
+                                z = (cur * event.calculateZoom()).coerceIn(1f, 6f)
+                                // 平移钳制:画不脱离视口
                                 if (imgDims.width > 0 && canvasSize.width > 0) {
-                                    val cover = max(
+                                    val ct = min(
                                         canvasSize.width / imgDims.width.toFloat(),
                                         canvasSize.height / imgDims.height.toFloat()
                                     )
-                                    val contain = min(
-                                        canvasSize.width / imgDims.width.toFloat(),
-                                        canvasSize.height / imgDims.height.toFloat()
-                                    )
-                                    val minScale = (contain / cover).coerceIn(0.2f, 1f)
-                                    newScale = newScale.coerceIn(minScale, 6f)
-                                    zoomScale = newScale
-                                    val paintedW = imgDims.width * cover * newScale
-                                    val paintedH = imgDims.height * cover * newScale
-                                    val maxX = ((paintedW - canvasSize.width) / 2f).coerceAtLeast(0f)
-                                    val maxY = ((paintedH - canvasSize.height) / 2f).coerceAtLeast(0f)
+                                    val ls = ct * z.coerceIn(1f, 6f)
+                                    val mX = ((imgDims.width * ls - canvasSize.width) / 2f).coerceAtLeast(0f)
+                                    val mY = ((imgDims.height * ls - canvasSize.height) / 2f).coerceAtLeast(0f)
                                     val pan = event.calculatePan()
                                     zoomOffset = Offset(
-                                        (zoomOffset.x + pan.x).coerceIn(-maxX, maxX),
-                                        (zoomOffset.y + pan.y).coerceIn(-maxY, maxY)
+                                        (zoomOffset.x + pan.x).coerceIn(-mX, mX),
+                                        (zoomOffset.y + pan.y).coerceIn(-mY, mY)
                                     )
-                                } else {
-                                    zoomScale = newScale.coerceIn(1f, 6f)
                                 }
                                 event.changes.forEach { it.consume() }
                             }
                         } while (event.changes.any { it.pressed })
-                        // 松手吸附:按手势净方向判定——净缩小→整幅,净放大→铺满(与落点数值无关,避免边界抖动)
-                        if (twoFinger && imgDims.width > 0 && canvasSize.width > 0 && zoomScale < 1.01f) {
-                            val cover = max(
-                                canvasSize.width / imgDims.width.toFloat(),
-                                canvasSize.height / imgDims.height.toFloat()
-                            )
-                            val contain = min(
-                                canvasSize.width / imgDims.width.toFloat(),
-                                canvasSize.height / imgDims.height.toFloat()
-                            )
-                            val minScale = (contain / cover).coerceIn(0.2f, 1f)
-                            val target = if (zoomScale < gestureStartScale) minScale else 1f
-                            if (target < 1f) zoomOffset = Offset.Zero
-                            val from = zoomScale
+                        multiTouch = false
+                        // 松手吸附:仅在铺满以下的「档位区」生效——净缩小→整幅(z=1),净放大→铺满(z=zCover);
+                        // 超过铺满的放大位置自由停留,不回弹
+                        val zc = nowCover()
+                        if (twoFinger && z < zc - 0.02f) {
+                            val target = if (z < startZ) 1f else zc
+                            if (target <= 1.001f) zoomOffset = Offset.Zero
+                            val from = z
                             snapJob = animScope.launch {
                                 androidx.compose.animation.core.animate(
                                     initialValue = from,
                                     targetValue = target,
                                     animationSpec = androidx.compose.animation.core.tween(250)
-                                ) { v, _ -> zoomScale = v }
+                                ) { v, _ -> z = v }
                             }
                         }
                     }
@@ -242,33 +227,34 @@ fun DesktopScreen() {
                     detectVerticalDragGestures(
                         onDragStart = { totalDrag = 0f },
                         onDragEnd = {
-                            if (-totalDrag >= thresholdPx) showExitDialog = true
+                            if (!multiTouch && -totalDrag >= thresholdPx) showExitDialog = true
                             totalDrag = 0f
                         },
                         onDragCancel = { totalDrag = 0f }
-                    ) { _, dy -> totalDrag += dy }
+                    ) { _, dy -> if (!multiTouch) totalDrag += dy }
                 }
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragStart = { totalDx = 0f },
                         onDragEnd = {
-                            // 1 倍时左右滑动按目录序换图;放大时单指横滑不动作(平移是双指)
-                            if (zoomScale <= 1.01f) {
+                            // 仅在未超越铺满且非多指时左右滑动换图
+                            val eff = if (z < 0f) zCover else z
+                            if (!multiTouch && eff <= zCover + 0.02f) {
                                 if (totalDx <= -thresholdPx) app.rotationController.browse(+1)
                                 else if (totalDx >= thresholdPx) app.rotationController.browse(-1)
                             }
                             totalDx = 0f
                         },
                         onDragCancel = { totalDx = 0f }
-                    ) { _, dx -> totalDx += dx }
+                    ) { _, dx -> if (!multiTouch) totalDx += dx }
                 }
                 .pointerInput(Unit) {
                     detectTapGestures(
                         // 单击壁纸:切换 dock 图标显示/隐藏(纯净模式)
                         onTap = { iconsVisible = !iconsVisible },
-                        // 双击:复位缩放与位置
+                        // 双击:复位为铺满
                         onDoubleTap = {
-                            zoomScale = 1f
+                            z = -1f
                             zoomOffset = Offset.Zero
                         },
                         onLongPress = {
@@ -325,7 +311,7 @@ fun DesktopScreen() {
     // 调试浮层:诊断缩放(仅 debug 构建;androidTest 依赖此文本读数)
     if (com.neal.suping.BuildConfig.DEBUG) {
         Text(
-            text = "scale=${"%.3f".format(renderScale)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
+            text = "z=${"%.3f".format(zr)} zcover=${"%.3f".format(zCover)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
             color = Color.Yellow,
             fontSize = 12.sp,
             modifier = Modifier.statusBarsPadding().padding(start = 8.dp)
@@ -352,11 +338,16 @@ fun DesktopScreen() {
     }
 }
 
+/**
+ * 壁纸层:ContentScale.None(1:1 像素)绘制,缩放/平移全部由 graphicsLayer 承担。
+ * layerScale = contain * z——z=1 即整幅入屏(四边留黑),z=zCover 即铺满。
+ */
 @Composable
 private fun WallpaperLayer(
     wallpaper: Wallpaper?,
-    zoomScale: Float,
-    zoomOffset: Offset,
+    layerScale: Float,
+    layerOffset: Offset,
+    hd: Boolean,
     onBitmap: (IntSize) -> Unit,
     modifier: Modifier
 ) {
@@ -366,8 +357,6 @@ private fun WallpaperLayer(
         val target = with(LocalDensity.current) {
             maxOf(config.screenWidthDp, config.screenHeightDp).dp.toPx().toInt()
         }
-        // 放大超过 1.5x 切换原图解码(相册式渐进清晰);退回低倍时自动回落省内存
-        val hd = zoomScale > 1.5f
         val bitmap by produceState<ImageBitmap?>(null, wp?.id, target, hd) {
             value = wp?.let {
                 withContext(Dispatchers.IO) {
@@ -375,7 +364,7 @@ private fun WallpaperLayer(
                     if (bmp == null) bmp = AssetDecoder.decode(context, it, target)
                     bmp?.asImageBitmap()
                 }?.also {
-                    android.util.Log.d("ZDBG", "dims: ${it.width}x${it.height}")
+                    android.util.Log.d("ZDBG", "dims: ${it.width}x${it.height} hd=$hd")
                     onBitmap(IntSize(it.width, it.height))
                 }
             }
@@ -385,12 +374,12 @@ private fun WallpaperLayer(
             Image(
                 bitmap = bmp,
                 contentDescription = wp?.title,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.None,
                 modifier = modifier.graphicsLayer {
-                    scaleX = zoomScale
-                    scaleY = zoomScale
-                    translationX = zoomOffset.x
-                    translationY = zoomOffset.y
+                    scaleX = layerScale
+                    scaleY = layerScale
+                    translationX = layerOffset.x
+                    translationY = layerOffset.y
                 }
             )
         } else {

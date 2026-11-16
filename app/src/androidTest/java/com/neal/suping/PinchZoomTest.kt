@@ -16,12 +16,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
-import kotlin.math.max
-import kotlin.math.min
 
 /**
- * 模拟器手势回归:双指捏合到下限应整幅入屏。
- * 断言:捏合后 zoomScale == 该画下限(contain/cover)。
+ * 模拟器手势回归:缩放模型以「整幅入屏」为 z=1。
+ * 断言:捏合缩小松手后 z==1(整幅);放大后 z>zcover。
  */
 class PinchZoomTest {
 
@@ -34,14 +32,14 @@ class PinchZoomTest {
         File(dir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    /** 解析调试浮层 "scale=... img=...x... canvas=...x..." */
-    private fun readOverlay(): Triple<Float, Pair<Int, Int>, Pair<Int, Int>> {
-        val node = rule.onAllNodesWithText("scale=", substring = true)[0].fetchSemanticsNode()
+    /** 解析调试浮层 "z=... zcover=... img=...x... canvas=...x..." */
+    private fun readOverlay(): Triple<Float, Float, String> {
+        val node = rule.onAllNodesWithText("z=", substring = true)[0].fetchSemanticsNode()
         val txt = node.config[SemanticsProperties.Text].joinToString { it.text }
-        val scale = Regex("scale=([0-9.]+)").find(txt)!!.groupValues[1].toFloat()
-        val img = Regex("img=(\\d+)x(\\d+)").find(txt)!!.groupValues.let { it[1].toInt() to it[2].toInt() }
-        val canvas = Regex("canvas=(\\d+)x(\\d+)").find(txt)!!.groupValues.let { it[1].toInt() to it[2].toInt() }
-        return Triple(scale, img, canvas)
+        val z = Regex("z=([0-9.]+)").find(txt)!!.groupValues[1].toFloat()
+        val zcover = Regex("zcover=([0-9.]+)").find(txt)!!.groupValues[1].toFloat()
+        val dims = Regex("img=(\\d+x\\d+) canvas=(\\d+x\\d+)").find(txt)!!.groupValues.let { it[1] + "/" + it[2] }
+        return Triple(z, zcover, dims)
     }
 
     private fun pinchOutToFloor() {
@@ -59,14 +57,11 @@ class PinchZoomTest {
         Thread.sleep(1500)
     }
 
-    private fun assertAtFloor(tag: String) {
-        val (scale, img, canvas) = readOverlay()
-        val cover = max(canvas.first / img.first.toFloat(), canvas.second / img.second.toFloat())
-        val contain = min(canvas.first / img.first.toFloat(), canvas.second / img.second.toFloat())
-        val minScale = (contain / cover).coerceIn(0.2f, 1f)
-        val msg = "$tag scale=$scale minScale=$minScale img=$img canvas=$canvas"
+    private fun assertAtFit(tag: String) {
+        val (z, zcover, dims) = readOverlay()
+        val msg = "$tag z=$z zcover=$zcover $dims"
         println("PINCH_ASSERT $msg")
-        assertTrue(msg, scale >= minScale - 0.02f && scale <= minScale + 0.02f)
+        assertTrue(msg, z >= 0.98f && z <= 1.02f)
     }
 
     @Test
@@ -74,7 +69,7 @@ class PinchZoomTest {
         Thread.sleep(3000)
 
         pinchOutToFloor()
-        assertAtFloor("P0")
+        assertAtFit("P0")
         shot("pinch_0.png")
 
         for (i in 1..5) {
@@ -83,17 +78,16 @@ class PinchZoomTest {
             }
             Thread.sleep(2500)
             pinchOutToFloor()
-            assertAtFloor("P$i")
+            assertAtFit("P$i")
             shot("pinch_$i.png")
         }
         Thread.sleep(500)
     }
 
-    /** 用户真实路径:先放大过 1.5x(触发 HD 层),再捏合到最小。 */
+    /** 用户真实路径:先放大(触发 HD 层),再捏合缩小。 */
     @Test
     fun zoomInThenOutWithHdTier() {
         Thread.sleep(3000)
-        // 放大到 ~2.6x
         rule.onRoot().performTouchInput {
             val w = width.toFloat()
             val h = height.toFloat()
@@ -105,13 +99,13 @@ class PinchZoomTest {
                 durationMillis = 1200
             )
         }
-        Thread.sleep(1800) // HD 解码窗口
-        var (s1, _, _) = readOverlay()
-        assertTrue("放大后应>1.5 实际 $s1", s1 > 1.5f)
+        Thread.sleep(1800)
+        val (z1, zc, _) = readOverlay()
+        assertTrue("放大后应超过铺满 实际 z=$z1 zcover=$zc", z1 > zc + 0.05f)
         shot("hd_in.png")
 
         pinchOutToFloor()
-        assertAtFloor("HD")
+        assertAtFit("HD")
         shot("hd_out.png")
     }
 }
