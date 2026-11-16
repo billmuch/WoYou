@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.neal.suping.SupingApp
 import com.neal.suping.engine.AssetDecoder
 import com.neal.suping.engine.DockSlots
@@ -97,11 +99,30 @@ fun DesktopScreen() {
     var zoomOffset by remember { mutableStateOf(Offset.Zero) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var imgDims by remember { mutableStateOf(IntSize.Zero) }
+    val animScope = rememberCoroutineScope()
+    var snapJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val config = LocalConfiguration.current
     // 换画或折叠形态变化时复位
     LaunchedEffect(wallpaper?.id, config) {
+        android.util.Log.d("ZDBG", "reset: wp=${wallpaper?.id}")
         zoomScale = 1f
         zoomOffset = Offset.Zero
+    }
+    // 图像/画布尺寸更新时,按新下限重新钳制(修复换画瞬间用旧尺寸算下限的残留)
+    LaunchedEffect(imgDims, canvasSize) {
+        if (imgDims.width > 0 && canvasSize.width > 0) {
+            val cover = max(
+                canvasSize.width / imgDims.width.toFloat(),
+                canvasSize.height / imgDims.height.toFloat()
+            )
+            val contain = min(
+                canvasSize.width / imgDims.width.toFloat(),
+                canvasSize.height / imgDims.height.toFloat()
+            )
+            val minScale = (contain / cover).coerceIn(0.2f, 1f)
+            android.util.Log.d("ZDBG", "heal: $zoomScale -> ${zoomScale.coerceIn(minScale, 6f)} min=$minScale dims=$imgDims")
+            zoomScale = zoomScale.coerceIn(minScale, 6f)
+        }
     }
 
     Box(
@@ -123,9 +144,12 @@ fun DesktopScreen() {
                     // 缩放下限 = 整幅入屏(横幅长卷可缩小看全画),上限 6x 看局部
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
+                        var twoFinger = false
                         do {
                             val event = awaitPointerEvent()
                             if (event.changes.count { it.pressed } >= 2) {
+                                if (!twoFinger) snapJob?.cancel()
+                                twoFinger = true
                                 var newScale = zoomScale * event.calculateZoom()
                                 if (imgDims.width > 0 && canvasSize.width > 0) {
                                     val cover = max(
@@ -154,6 +178,28 @@ fun DesktopScreen() {
                                 event.changes.forEach { it.consume() }
                             }
                         } while (event.changes.any { it.pressed })
+                        // 松手吸附:一次捏合的行程比不够跨整个区间,按中点吸附到「整幅」或「铺满」
+                        if (twoFinger && imgDims.width > 0 && canvasSize.width > 0 && zoomScale < 1.01f) {
+                            val cover = max(
+                                canvasSize.width / imgDims.width.toFloat(),
+                                canvasSize.height / imgDims.height.toFloat()
+                            )
+                            val contain = min(
+                                canvasSize.width / imgDims.width.toFloat(),
+                                canvasSize.height / imgDims.height.toFloat()
+                            )
+                            val minScale = (contain / cover).coerceIn(0.2f, 1f)
+                            val target = if (zoomScale < (1f + minScale) / 2f) minScale else 1f
+                            if (target < 1f) zoomOffset = Offset.Zero
+                            val from = zoomScale
+                            snapJob = animScope.launch {
+                                androidx.compose.animation.core.animate(
+                                    initialValue = from,
+                                    targetValue = target,
+                                    animationSpec = androidx.compose.animation.core.tween(250)
+                                ) { v, _ -> zoomScale = v }
+                            }
+                        }
                     }
                 }
                 .pointerInput(thresholdPx) {
@@ -184,6 +230,11 @@ fun DesktopScreen() {
                     detectTapGestures(
                         // 单击壁纸:切换 dock 图标显示/隐藏(纯净模式)
                         onTap = { iconsVisible = !iconsVisible },
+                        // 双击:复位缩放与位置
+                        onDoubleTap = {
+                            zoomScale = 1f
+                            zoomOffset = Offset.Zero
+                        },
                         onLongPress = {
                             val empty = slots.indexOfFirst { it.isEmpty() }
                             if (empty >= 0) {
@@ -235,6 +286,16 @@ fun DesktopScreen() {
         }
     }
 
+    // 调试浮层:诊断缩放(仅 debug 构建;androidTest 依赖此文本读数)
+    if (com.neal.suping.BuildConfig.DEBUG) {
+        Text(
+            text = "scale=${"%.3f".format(zoomScale)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
+            color = Color.Yellow,
+            fontSize = 12.sp,
+            modifier = Modifier.statusBarsPadding().padding(start = 8.dp)
+        )
+    }
+
     if (showExitDialog) {
         ExitConfirmDialog(
             onConfirm = {
@@ -277,7 +338,10 @@ private fun WallpaperLayer(
                     var bmp = if (hd) AssetDecoder.decode(context, it, 8192, hd = true) else null
                     if (bmp == null) bmp = AssetDecoder.decode(context, it, target)
                     bmp?.asImageBitmap()
-                }?.also { onBitmap(IntSize(it.width, it.height)) }
+                }?.also {
+                    android.util.Log.d("ZDBG", "dims: ${it.width}x${it.height}")
+                    onBitmap(IntSize(it.width, it.height))
+                }
             }
         }
         val bmp = bitmap
