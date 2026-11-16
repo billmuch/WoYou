@@ -102,6 +102,38 @@ fun DesktopScreen() {
     val animScope = rememberCoroutineScope()
     var snapJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val config = LocalConfiguration.current
+
+    // 渲染钳制:无论状态历史如何(吸附动画/换画竞态/HD切换),显示值永远落在 [整幅, 6x]
+    val minScale = if (imgDims.width > 0 && canvasSize.width > 0) {
+        val cover = max(
+            canvasSize.width / imgDims.width.toFloat(),
+            canvasSize.height / imgDims.height.toFloat()
+        )
+        val contain = min(
+            canvasSize.width / imgDims.width.toFloat(),
+            canvasSize.height / imgDims.height.toFloat()
+        )
+        (contain / cover).coerceIn(0.2f, 1f)
+    } else 1f
+    val renderScale = zoomScale.coerceIn(minScale, 6f)
+    val renderMaxX = if (imgDims.width > 0 && canvasSize.width > 0) {
+        val cover = max(
+            canvasSize.width / imgDims.width.toFloat(),
+            canvasSize.height / imgDims.height.toFloat()
+        )
+        ((imgDims.width * cover * renderScale - canvasSize.width) / 2f).coerceAtLeast(0f)
+    } else 0f
+    val renderMaxY = if (imgDims.width > 0 && canvasSize.width > 0) {
+        val cover = max(
+            canvasSize.width / imgDims.width.toFloat(),
+            canvasSize.height / imgDims.height.toFloat()
+        )
+        ((imgDims.height * cover * renderScale - canvasSize.height) / 2f).coerceAtLeast(0f)
+    } else 0f
+    val renderOffset = Offset(
+        zoomOffset.x.coerceIn(-renderMaxX, renderMaxX),
+        zoomOffset.y.coerceIn(-renderMaxY, renderMaxY)
+    )
     // 换画或折叠形态变化时复位
     LaunchedEffect(wallpaper?.id, config) {
         android.util.Log.d("ZDBG", "reset: wp=${wallpaper?.id}")
@@ -134,8 +166,8 @@ fun DesktopScreen() {
         // 手势挂壁纸层,且 dock 条吸收竖向拖动:dock 区域上滑不触发退出
         WallpaperLayer(
             wallpaper = wallpaper,
-            zoomScale = zoomScale,
-            zoomOffset = zoomOffset,
+            zoomScale = renderScale,
+            zoomOffset = renderOffset,
             onBitmap = { imgDims = it },
             modifier = Modifier
                 .fillMaxSize()
@@ -289,7 +321,7 @@ fun DesktopScreen() {
     // 调试浮层:诊断缩放(仅 debug 构建;androidTest 依赖此文本读数)
     if (com.neal.suping.BuildConfig.DEBUG) {
         Text(
-            text = "scale=${"%.3f".format(zoomScale)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
+            text = "scale=${"%.3f".format(renderScale)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
             color = Color.Yellow,
             fontSize = 12.sp,
             modifier = Modifier.statusBarsPadding().padding(start = 8.dp)
