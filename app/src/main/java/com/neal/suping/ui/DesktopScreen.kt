@@ -3,15 +3,19 @@ package com.neal.suping.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -36,15 +40,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.neal.suping.SupingApp
 import com.neal.suping.engine.AssetDecoder
@@ -80,16 +88,56 @@ fun DesktopScreen() {
     val thresholdPx = with(LocalDensity.current) { 80.dp.toPx() }
     var iconsVisible by remember { mutableStateOf(true) }
 
+    // 双指缩放/平移壁纸,赏画局部
+    var zoomScale by remember { mutableFloatStateOf(1f) }
+    var zoomOffset by remember { mutableStateOf(Offset.Zero) }
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val config = LocalConfiguration.current
+    // 换画或折叠形态变化时复位
+    LaunchedEffect(wallpaper?.id, config) {
+        zoomScale = 1f
+        zoomOffset = Offset.Zero
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink)
+            .onSizeChanged { canvasSize = it }
     ) {
         // 手势挂壁纸层,且 dock 条吸收竖向拖动:dock 区域上滑不触发退出
         WallpaperLayer(
             wallpaper = wallpaper,
+            zoomScale = zoomScale,
+            zoomOffset = zoomOffset,
             modifier = Modifier
                 .fillMaxSize()
+                .pointerInput(Unit) {
+                    // 双指变换:捏合缩放 + 双指拖移;单指事件不消费,留给退出/点按手势
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            if (event.changes.count { it.pressed } >= 2) {
+                                val newScale = (zoomScale * event.calculateZoom())
+                                    .coerceIn(1f, 6f)
+                                zoomScale = newScale
+                                if (newScale > 1f) {
+                                    val maxX = (newScale - 1f) * canvasSize.width / 2f
+                                    val maxY = (newScale - 1f) * canvasSize.height / 2f
+                                    val pan = event.calculatePan()
+                                    zoomOffset = Offset(
+                                        (zoomOffset.x + pan.x).coerceIn(-maxX, maxX),
+                                        (zoomOffset.y + pan.y).coerceIn(-maxY, maxY)
+                                    )
+                                } else {
+                                    zoomOffset = Offset.Zero
+                                }
+                                event.changes.forEach { it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
                 .pointerInput(thresholdPx) {
                     detectVerticalDragGestures(
                         onDragStart = { totalDrag = 0f },
@@ -176,7 +224,12 @@ fun DesktopScreen() {
 }
 
 @Composable
-private fun WallpaperLayer(wallpaper: Wallpaper?, modifier: Modifier) {
+private fun WallpaperLayer(
+    wallpaper: Wallpaper?,
+    zoomScale: Float,
+    zoomOffset: Offset,
+    modifier: Modifier
+) {
     val context = LocalContext.current
     val config = LocalConfiguration.current
     Crossfade(targetState = wallpaper, animationSpec = tween(900), label = "wallpaper") { wp ->
@@ -196,7 +249,12 @@ private fun WallpaperLayer(wallpaper: Wallpaper?, modifier: Modifier) {
                 bitmap = bmp,
                 contentDescription = wp?.title,
                 contentScale = ContentScale.Crop,
-                modifier = modifier
+                modifier = modifier.graphicsLayer {
+                    scaleX = zoomScale
+                    scaleY = zoomScale
+                    translationX = zoomOffset.x
+                    translationY = zoomOffset.y
+                }
             )
         } else {
             Box(modifier = modifier.background(Ink))
