@@ -311,7 +311,7 @@ fun DesktopScreen() {
     // 调试浮层:诊断缩放(仅 debug 构建;androidTest 依赖此文本读数)
     if (com.neal.suping.BuildConfig.DEBUG) {
         Text(
-            text = "z=${"%.3f".format(zr)} zcover=${"%.3f".format(zCover)} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
+            text = "z=${"%.3f".format(zr)} zcover=${"%.3f".format(zCover)} off=${renderOffset.x.toInt()},${renderOffset.y.toInt()} raw=${zoomOffset.x.toInt()},${zoomOffset.y.toInt()} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
             color = Color.Yellow,
             fontSize = 12.sp,
             modifier = Modifier.statusBarsPadding().padding(start = 8.dp)
@@ -371,17 +371,26 @@ private fun WallpaperLayer(
         }
         val bmp = bitmap
         if (bmp != null) {
-            Image(
-                bitmap = bmp,
-                contentDescription = wp?.title,
-                contentScale = ContentScale.None,
+            // 自绘:显式 dstRect,缩放/平移全由本层数学决定,不依赖 painter 行为
+            androidx.compose.foundation.Canvas(
                 modifier = modifier.graphicsLayer {
                     scaleX = layerScale
                     scaleY = layerScale
                     translationX = layerOffset.x
                     translationY = layerOffset.y
                 }
-            )
+            ) {
+                drawImage(
+                    image = bmp,
+                    srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                    srcSize = androidx.compose.ui.unit.IntSize(bmp.width, bmp.height),
+                    dstOffset = androidx.compose.ui.unit.IntOffset(
+                        ((size.width - bmp.width) / 2f).toInt(),
+                        ((size.height - bmp.height) / 2f).toInt()
+                    ),
+                    dstSize = androidx.compose.ui.unit.IntSize(bmp.width, bmp.height)
+                )
+            }
         } else {
             Box(modifier = modifier.background(Ink))
         }
