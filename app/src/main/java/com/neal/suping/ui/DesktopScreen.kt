@@ -177,11 +177,15 @@ fun DesktopScreen() {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         var twoFinger = false
+                        var gestureStartScale = 1f
                         do {
                             val event = awaitPointerEvent()
                             if (event.changes.count { it.pressed } >= 2) {
-                                if (!twoFinger) snapJob?.cancel()
-                                twoFinger = true
+                                if (!twoFinger) {
+                                    snapJob?.cancel()
+                                    twoFinger = true
+                                    gestureStartScale = zoomScale
+                                }
                                 var newScale = zoomScale * event.calculateZoom()
                                 if (imgDims.width > 0 && canvasSize.width > 0) {
                                     val cover = max(
@@ -210,7 +214,7 @@ fun DesktopScreen() {
                                 event.changes.forEach { it.consume() }
                             }
                         } while (event.changes.any { it.pressed })
-                        // 松手吸附:一次捏合的行程比不够跨整个区间,按中点吸附到「整幅」或「铺满」
+                        // 松手吸附:按手势净方向判定——净缩小→整幅,净放大→铺满(与落点数值无关,避免边界抖动)
                         if (twoFinger && imgDims.width > 0 && canvasSize.width > 0 && zoomScale < 1.01f) {
                             val cover = max(
                                 canvasSize.width / imgDims.width.toFloat(),
@@ -221,7 +225,7 @@ fun DesktopScreen() {
                                 canvasSize.height / imgDims.height.toFloat()
                             )
                             val minScale = (contain / cover).coerceIn(0.2f, 1f)
-                            val target = if (zoomScale < (1f + minScale) / 2f) minScale else 1f
+                            val target = if (zoomScale < gestureStartScale) minScale else 1f
                             if (target < 1f) zoomOffset = Offset.Zero
                             val from = zoomScale
                             snapJob = animScope.launch {
