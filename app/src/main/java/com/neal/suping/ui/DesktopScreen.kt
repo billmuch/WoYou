@@ -236,10 +236,14 @@ private fun WallpaperLayer(
         val target = with(LocalDensity.current) {
             maxOf(config.screenWidthDp, config.screenHeightDp).dp.toPx().toInt()
         }
-        val bitmap by produceState<ImageBitmap?>(null, wp?.id, target) {
+        // 放大超过 1.5x 切换原图解码(相册式渐进清晰);退回低倍时自动回落省内存
+        val hd = zoomScale > 1.5f
+        val bitmap by produceState<ImageBitmap?>(null, wp?.id, target, hd) {
             value = wp?.let {
                 withContext(Dispatchers.IO) {
-                    AssetDecoder.decode(context, it, target)?.asImageBitmap()
+                    var bmp = if (hd) AssetDecoder.decode(context, it, 8192, hd = true) else null
+                    if (bmp == null) bmp = AssetDecoder.decode(context, it, target)
+                    bmp?.asImageBitmap()
                 }
             }
         }
