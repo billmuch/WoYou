@@ -6,7 +6,9 @@ data class Wallpaper(
     val id: String,
     val file: String,
     val title: String,
-    val orientation: Orientation
+    val orientation: Orientation,
+    /** true=assets 内置包(相对路径);false=外置资源包(绝对路径) */
+    val fromAssets: Boolean = true
 ) {
     enum class Orientation { V, H, S }
 }

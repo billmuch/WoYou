@@ -6,6 +6,7 @@ import android.view.WindowManager
 import com.neal.suping.engine.RotationController
 import com.neal.suping.engine.SettingsRepository
 import com.neal.suping.engine.WallpaperCatalog
+import com.neal.suping.engine.WallpaperPack
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,9 +24,12 @@ class SupingApp : Application() {
     val settingsRepo: SettingsRepository by lazy { SettingsRepository(this) }
 
     val rotationController: RotationController by lazy {
-        val catalog = assets.open("wallpapers/wallpapers.json").bufferedReader().use {
+        val base = assets.open("wallpapers/wallpapers.json").bufferedReader().use {
             WallpaperCatalog.load(it.readText())
         }
+        // 内置包 + 外置资源包(packs 目录)合并;进程启动时扫描
+        val catalog = WallpaperPack.loadMerged(this, base)
+        android.util.Log.d("ZDBG", "catalog merged: ${catalog.size} (base ${base.size})")
         RotationController(
             context = this,
             repo = settingsRepo,
