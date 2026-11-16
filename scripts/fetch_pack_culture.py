@@ -65,18 +65,16 @@ def classify(w, h):
 
 
 def process_image(raw, path):
+    """原图模式:原始字节直存,零重编码;仅读取尺寸用于方向判定。"""
     from io import BytesIO
-    im = Image.open(BytesIO(raw)).convert("RGB")
+    im = Image.open(BytesIO(raw))
     w, h = im.size
     if min(w, h) < 700:
         return None
-    scale = LONGEST / max(w, h)
-    if scale < 1:
-        im = im.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
     with open(path + ".part", "wb") as f:
-        im.save(f, "JPEG", quality=Q, optimize=True, progressive=True)
+        f.write(raw)
     os.replace(path + ".part", path)
-    return im.size
+    return (w, h)
 
 
 def load_existing(img_dir):
