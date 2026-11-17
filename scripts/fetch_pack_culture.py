@@ -211,7 +211,7 @@ def main():
     print(f"\n完成: {len(entries)} 幅 "
           f"{dict(Counter(e['type'] for e in entries))} "
           f"{dict(Counter(e['orientation'] for e in entries))} -> {OUT}")
-    return 0 if len(entries) >= 80 else 1
+    return 0 if len(entries) >= target else 1
 
 
 if __name__ == "__main__":
