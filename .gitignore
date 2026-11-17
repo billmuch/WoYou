@@ -8,3 +8,8 @@ local.properties
 .cxx/
 .DS_Store
 __pycache__/
+
+# 大图资产不入库(GitHub),由 scripts/deploy.sh 从博物馆 API 复原
+app/src/main/assets/wallpapers_hd/
+packs/chinese-culture/images/
+packs/*.zip
