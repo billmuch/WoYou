@@ -449,7 +449,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("回到系统桌面?") },
-        text = { Text("将打开系统默认桌面选择页,选择 OriginOS 桌面即可退出素屏。") },
+        text = { Text("将打开系统默认桌面选择页,选择 OriginOS 桌面即可退出卧游。") },
         confirmButton = { TextButton(onClick = onConfirm) { Text("前往") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } }
     )

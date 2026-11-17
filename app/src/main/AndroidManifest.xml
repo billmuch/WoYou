@@ -17,7 +17,7 @@
         android:name=".SupingApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="素屏"
+        android:label="卧游"
         android:theme="@style/Theme.Suping">
 
         <activity
