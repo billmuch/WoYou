@@ -17,14 +17,26 @@ vivo X Fold5 / Android 16 的极简启动器(原素屏):纯书画壁纸 + 底部
 - 资源网站清单:[docs/resources-chinese-art-sites.md](docs/resources-chinese-art-sites.md)
 - 设计与实现计划:`docs/superpowers/`
 
-## 构建
+## 一键部署(克隆后首次构建)
+
+仓库不含大图(全部可从博物馆 CC0 接口复原),克隆后运行:
 
 ```bash
-./gradlew :app:assembleRelease   # 产物 app/build/outputs/apk/release/app-release.apk
+bash scripts/deploy.sh            # 下载内置 HD 20 幅 + 资源包 92 幅原图 → 打包 zip → 构建 APK
+PACK_COUNT=4 bash scripts/deploy.sh  # 快速验证模式(仅 4 幅)
+```
+
+产物与安装:
+
+```bash
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb push packs/chinese-culture.zip /sdcard/Android/data/com.neal.suping/files/packs-inbox/
 adb shell am force-stop com.neal.suping && adb shell am start -n com.neal.suping/.MainActivity
 ```
+
+依赖:JDK 17、Android SDK(ANDROID_HOME)、Python3 + Pillow、zip。
+
+## 目录结构补充
 
 ## 内置资源包(随 APK,20 幅)
 
