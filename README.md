@@ -1,4 +1,4 @@
-# 卧游(WoYou)— 极简中国书画桌面
+# 卧游(WoYou)— 极简书画桌面
 
 vivo X Fold5 / Android 16 的极简启动器(原素屏):纯书画壁纸 + 底部 5 槽常用应用 dock。
 灭屏自动轮换(锁屏+主屏同步),双指缩放赏画(整幅/铺满/6x 局部),左右滑换画,
@@ -9,7 +9,7 @@ vivo X Fold5 / Android 16 的极简启动器(原素屏):纯书画壁纸 + 底部
 | 路径 | 内容 |
 |---|---|
 | `app/` | Android 工程(Kotlin + Compose) |
-| `packs/chinese-culture/` | 中国文化资源包源(92 幅原图 + pack.json) |
+| `packs/chinese-culture/` | 书画资源包源(当前:中国书画,后续可扩西方绘画)(92 幅原图 + pack.json) |
 | `scripts/` | 资源采集脚本(Met / Cleveland CC0) |
 | `docs/` | 设计文档 / 资源网站调研 / 资源包格式 |
 
@@ -51,7 +51,7 @@ adb shell am force-stop com.neal.suping && adb shell am start -n com.neal.suping
 | 19 | met-36168 | 仿古山水 | Du Xiang | 绘画 | 竖 | Met |
 | 20 | met-40081 | 王羲之观鹅图 | Qian Xuan | 绘画 | 竖 | Met |
 
-## 中国文化资源包(外置 zip,92 幅,全部原图)
+## 书画资源包(外置 zip,当前 92 幅,全部原图)
 
 | # | id | 题名 | 作者 | 类别 | 画幅 | 馆藏 |
 |---|---|---|---|---|---|---|
