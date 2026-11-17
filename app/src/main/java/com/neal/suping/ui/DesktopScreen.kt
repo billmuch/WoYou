@@ -358,7 +358,7 @@ fun DesktopScreen() {
     // 调试浮层:诊断缩放(仅 debug 构建;androidTest 依赖此文本读数)
     if (com.neal.suping.BuildConfig.DEBUG) {
         Text(
-            text = "z=${"%.3f".format(zr)} zcover=${"%.3f".format(zCover)} off=${renderOffset.x.toInt()},${renderOffset.y.toInt()} raw=${zoomOffset.x.toInt()},${zoomOffset.y.toInt()} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
+            text = "total=${app.rotationController.catalogSize} z=${"%.3f".format(zr)} zcover=${"%.3f".format(zCover)} off=${renderOffset.x.toInt()},${renderOffset.y.toInt()} img=${imgDims.width}x${imgDims.height} canvas=${canvasSize.width}x${canvasSize.height}",
             color = Color.Yellow,
             fontSize = 12.sp,
             modifier = Modifier.statusBarsPadding().padding(start = 8.dp)

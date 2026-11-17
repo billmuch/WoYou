@@ -25,6 +25,9 @@ class RotationController(
     private val _current = MutableStateFlow<Wallpaper?>(null)
     val current: StateFlow<Wallpaper?> = _current
 
+    /** 合并目录总数(内置+外置包),调试浮层显示。 */
+    val catalogSize: Int get() = catalog.size
+
     @Volatile
     private var selector: WallpaperSelector? = null
     private val rotating = AtomicBoolean(false)
@@ -65,25 +68,40 @@ class RotationController(
         }
     }
 
-    /** 手动浏览:按目录序前进/后退 [step] 步(循环),同步锁屏并持久化,不扰动轮换队列。 */
+    /** 手动浏览:按目录序前进/后退 [step] 步(循环),同步锁屏并持久化,不扰动轮换队列。
+     *  快速连续滑动时排队累积,不丢帧;中间步跳过锁屏写入,只写最终停留的画作。 */
+    private val pendingBrowse = java.util.concurrent.atomic.AtomicInteger(0)
+
     fun browse(step: Int) {
-        val cur = _current.value ?: return
-        val idx = catalog.indexOfFirst { it.id == cur.id }
-        if (idx < 0) return
-        val next = catalog[(idx + step).mod(catalog.size)]
+        pendingBrowse.addAndGet(step)
+        drainBrowse()
+    }
+
+    private fun drainBrowse() {
         if (!rotating.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
-                _current.value = next
-                repo.saveCurrentId(next.id)
-                val size = displaySize()
-                val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
-                if (bmp != null) {
-                    setWallpapers(bmp)
-                    bmp.recycle()
+                while (true) {
+                    val step = pendingBrowse.getAndSet(0)
+                    if (step == 0) break
+                    val cur = _current.value ?: break
+                    val idx = catalog.indexOfFirst { it.id == cur.id }
+                    if (idx < 0) break
+                    val next = catalog[(idx + step).mod(catalog.size)]
+                    _current.value = next
+                    repo.saveCurrentId(next.id)
+                    if (pendingBrowse.get() == 0) { // 还有排队就跳过锁屏写入,只写最终停留
+                        val size = displaySize()
+                        val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
+                        if (bmp != null) {
+                            setWallpapers(bmp)
+                            bmp.recycle()
+                        }
+                    }
                 }
             } finally {
                 rotating.set(false)
+                if (pendingBrowse.get() != 0) drainBrowse()
             }
         }
     }
