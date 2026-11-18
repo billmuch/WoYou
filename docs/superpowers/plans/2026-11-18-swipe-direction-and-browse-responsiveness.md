@@ -154,7 +154,7 @@ class BrowseDirectionTest {
 - [ ] **Step 2: 连真机跑,确认两用例均 FAIL**
 
 Run: `./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.neal.suping.BrowseDirectionTest`
-Expected: FAIL——`swipeLeftShowsPreviousSwipeRightShowsNext` 断言「左滑应为前一张」失败(现状左滑=下一张);`secondSwipeNotBlockedBySlowSync` 断言 +2 失败(第二滑被慢同步卡住,或方向仍反)。
+Expected: FAIL——三个用例均以断言失败变红:`swipeLeftShowsPreviousSwipeRightShowsNext` 断言「左滑应为前一张」(现状左滑=下一张);`secondSwipeNotBlockedBySlowSync` 断言 +2(第二滑被慢同步吞);`zoomedEdgeDragLeftGoesBackward` 断言净方向后退(现状为前进)。
 
 若因设备未连接失败,先 `adb devices` 确认,再重跑。
 
@@ -213,10 +213,10 @@ git commit -m "test: 滑动方向与响应性失败测试(左=前一张/右=下�
                                 else if (overX >= thresholdPx) app.rotationController.browse(+1)
 ```
 
-- [ ] **Step 3: 跑方向用例,应转绿**
+- [ ] **Step 3: 跑方向用例,首断言应转绿**
 
 Run: `./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.neal.suping.BrowseDirectionTest#swipeLeftShowsPreviousSwipeRightShowsNext`
-Expected: PASS(`secondSwipeNotBlockedBySlowSync` 此刻仍红,属预期)
+Expected: 「左滑应为前一张」断言通过(方向已翻对)。**第二断言「右滑应回到基准画」此刻允许仍红**——旧的响应缺陷(第二滑被慢壁纸写入卡住 >3s)是 Task 4 的范围,若 2s 判稳窗内慢同步未结束就会假红;全绿以 Task 4 Step 4 为准。`secondSwipeNotBlockedBySlowSync` 与 `zoomedEdgeDragLeftGoesBackward` 的红绿同理不作为本任务验收条件(方向已由首断言+放大态断言锁定)。
 
 - [ ] **Step 4: Commit**
 

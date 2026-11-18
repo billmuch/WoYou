@@ -9,9 +9,13 @@ import android.graphics.Bitmap
 import android.graphics.Point
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -33,7 +37,12 @@ class RotationController(
 
     @Volatile
     private var selector: WallpaperSelector? = null
-    private val rotating = AtomicBoolean(false)
+    private val rotating = AtomicBoolean(false) // 灭屏轮换并发闸门(防灭屏风暴重复推进队列)
+    private val wallpaperMutex = Mutex() // setWallpapers 互斥:浏览防抖与灭屏轮换的写串行,后写者胜
+
+    private suspend fun writeWallpapers(bmp: Bitmap) {
+        wallpaperMutex.withLock { setWallpapers(bmp) }
+    }
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
@@ -71,9 +80,11 @@ class RotationController(
         }
     }
 
-    /** 手动浏览:按目录序前进/后退 [step] 步(循环),同步锁屏并持久化,不扰动轮换队列。
-     *  快速连续滑动时排队累积,不丢帧;中间步跳过锁屏写入,只写最终停留的画作。 */
+    /** 手动浏览:按目录序前进/后退 [step] 步(循环)。快路径只做内存推进+currentId 持久化
+     *  (ms 级);系统壁纸同步走防抖后台任务——画面更新永不被解码/壁纸写入(实测可 >3s)卡住。 */
     private val pendingBrowse = java.util.concurrent.atomic.AtomicInteger(0)
+    private val browsing = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var lockSyncJob: Job? = null
 
     fun browse(step: Int) {
         pendingBrowse.addAndGet(step)
@@ -81,7 +92,7 @@ class RotationController(
     }
 
     private fun drainBrowse() {
-        if (!rotating.compareAndSet(false, true)) return
+        if (!browsing.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
                 while (true) {
@@ -93,19 +104,24 @@ class RotationController(
                     val next = catalog[(idx + step).mod(catalog.size)]
                     _current.value = next
                     repo.saveCurrentId(next.id)
-                    if (pendingBrowse.get() == 0) { // 还有排队就跳过锁屏写入,只写最终停留
-                        val size = displaySize()
-                        val bmp = AssetDecoder.decode(context, next, maxOf(size.x, size.y))
-                        if (bmp != null) {
-                            setWallpapers(bmp)
-                            bmp.recycle()
-                        }
-                    }
+                    scheduleLockSync(next)
                 }
             } finally {
-                rotating.set(false)
+                browsing.set(false)
                 if (pendingBrowse.get() != 0) drainBrowse()
             }
+        }
+    }
+
+    /** 系统/锁屏壁纸同步:停手 ~500ms 防抖写一次;新滑动取消重排。 */
+    private fun scheduleLockSync(wp: Wallpaper) {
+        lockSyncJob?.cancel()
+        lockSyncJob = scope.launch(Dispatchers.IO) {
+            delay(500)
+            val size = displaySize()
+            val bmp = AssetDecoder.decode(context, wp, maxOf(size.x, size.y)) ?: return@launch
+            writeWallpapers(bmp)
+            bmp.recycle()
         }
     }
 
@@ -125,7 +141,7 @@ class RotationController(
         _current.value = next
         repo.saveRotation(sel.remaining, next.id)
         if (bmp != null) {
-            setWallpapers(bmp)
+            writeWallpapers(bmp)
             bmp.recycle()
         }
     }
