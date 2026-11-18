@@ -28,6 +28,9 @@ class RotationController(
     /** 合并目录总数(内置+外置包),调试浮层显示。 */
     val catalogSize: Int get() = catalog.size
 
+    /** 目录序 id 只读视图(调试/测试断言方向用)。 */
+    val catalogIds: List<String> = catalog.map { it.id }
+
     @Volatile
     private var selector: WallpaperSelector? = null
     private val rotating = AtomicBoolean(false)
