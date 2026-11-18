@@ -44,35 +44,62 @@ class RotationController(
         wallpaperMutex.withLock { setWallpapers(bmp) }
     }
 
-    private val screenOffReceiver = object : BroadcastReceiver() {
+    /** 熄屏轮换节流,双闸:
+     *  1) 布防去重——vivo 一次物理熄屏可连发多次 ACTION_SCREEN_OFF(熄屏/AOD/doze),
+     *     亮屏(SCREEN_ON)重新布防,熄屏仅首次推进,暗期内的重复广播全部忽略;
+     *  2) 观看时长——亮屏持续 ≥3s 才算「看过」,防 AOD/抬手亮屏高频翻动把桌面推走。
+     *  合起来:每个真实亮暗循环恰好前进一张,左滑一步即回灭屏前画面。 */
+    private val screenArmed = java.util.concurrent.atomic.AtomicBoolean(true)
+    @Volatile
+    private var screenOnAtMs = 0L
+
+    private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) rotate()
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    val viewed = android.os.SystemClock.elapsedRealtime() - screenOnAtMs >= 3000
+                    if (screenArmed.compareAndSet(true, false) && viewed) rotate()
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    screenArmed.set(true)
+                    screenOnAtMs = android.os.SystemClock.elapsedRealtime()
+                }
+            }
         }
     }
 
     /** SupingApp.onCreate 调用:恢复持久化状态、首启播种、注册灭屏广播。 */
     fun start() {
         scope.launch {
-            val savedQueue = repo.loadQueue()
             val savedId = repo.loadCurrentId()
-            val sel = WallpaperSelector(catalog, savedQueue.toMutableList())
-            selector = sel
             val restored = savedId?.let { id -> catalog.firstOrNull { it.id == id } }
             if (restored != null) {
                 _current.value = restored
             } else {
-                rotate() // 首次启动或持久化画作已不存在:经并发闸门选图并写锁屏
+                seedInitial() // 首次启动或持久化画作已不存在:队列随机播种
             }
         }
-        context.registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        context.registerReceiver(
+            screenReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            }
+        )
     }
 
-    /** 换下一张:选图 → 持久化 → 解码 → 写锁屏+系统壁纸。任何失败降级不崩溃。 */
+    /** 灭屏轮换:目录序前进一张(与右滑一致)——左滑一步即回灭屏前画面。 */
     fun rotate() {
-        val sel = selector ?: return
+        browse(+1)
+    }
+
+    /** 首启播种:洗牌队列随机取一张(画幅优先),经并发闸门选图并写锁屏。 */
+    private fun seedInitial() {
         if (!rotating.compareAndSet(false, true)) return
         scope.launch(Dispatchers.IO) {
             try {
+                val sel = WallpaperSelector(catalog, repo.loadQueue().toMutableList())
+                selector = sel
                 advance(sel)
             } finally {
                 rotating.set(false)
