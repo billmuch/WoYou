@@ -280,16 +280,16 @@ fun DesktopScreen() {
                             val zc = (cv / ct).coerceIn(1f, 6f)
                             val zEff = (if (z < 0f) zc else z).coerceIn(1f, 6f)
                             if (panned) {
-                                // 顶边后继续横向拉:方向与常规换图一致(左拉=下一幅)
-                                if (overX <= -thresholdPx) app.rotationController.browse(+1)
-                                else if (overX >= thresholdPx) app.rotationController.browse(-1)
+                                // 顶边后继续横向拉:方向与常规换图一致(左拉=前一幅,右拉=下一幅)
+                                if (overX <= -thresholdPx) app.rotationController.browse(-1)
+                                else if (overX >= thresholdPx) app.rotationController.browse(+1)
                             } else if (zEff <= zc + 0.02f) {
                                 if (-totalY >= thresholdPx && -totalY >= kotlin.math.abs(totalX)) {
                                     showExitDialog = true
                                 } else if (totalX <= -thresholdPx) {
-                                    app.rotationController.browse(+1)
+                                    app.rotationController.browse(-1) // 左滑=前一幅
                                 } else if (totalX >= thresholdPx) {
-                                    app.rotationController.browse(-1)
+                                    app.rotationController.browse(+1) // 右滑=下一幅
                                 }
                             }
                         }
