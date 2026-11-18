@@ -78,7 +78,7 @@ scheduleLockSync(wp):
 
 1. **方向**:读浮层 `id=` → 左滑 → 断言 id == 目录序前一张;右滑 → 下一张。
 2. **响应性/无抵消回归**:读 id → 右滑后立即(<300ms)左滑 → ~1s 内断言回到原画(旧代码此时纹丝不动,浮层 id 不变,可区分)。
-3. 既有 `PanBoundaryTest.singleFingerPanAndEdgeBrowse` 顶边翻页用例随方向翻转同步修正断言方向。
+3. 既有 `PanBoundaryTest.singleFingerPanAndEdgeBrowse` 顶边翻页用例只断言 z 复位、不校验方向,无需改动。
 
 ### 5.2 真机脚本回归(交付前手动/adb)
 
