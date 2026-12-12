@@ -1,0 +1,338 @@
+{
+ "pack": "ming-qing-xieyi",
+ "name": "明清写意",
+ "version": 1,
+ "description": "八大山人·徐渭·石涛·陈淳 写意书画,故宫数字文物库高清拼接(个人欣赏用)",
+ "entries": [
+  {
+   "id": "dpm-2016067516423864320",
+   "file": "dpm-2016067516423864320.jpg",
+   "title": "朱耷杨柳浴禽图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2016058741742764033",
+   "file": "dpm-2016058741742764033.jpg",
+   "title": "朱耷枯木寒鸦图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2016034741838807040",
+   "file": "dpm-2016034741838807040.jpg",
+   "title": "朱耷荷石水鸟图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015932777893330945",
+   "file": "dpm-2015932777893330945.jpg",
+   "title": "朱耷山水图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2014435491308765185",
+   "file": "dpm-2014435491308765185.jpg",
+   "title": "朱耷竹蕉图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2014979054387986433",
+   "file": "dpm-2014979054387986433.jpg",
+   "title": "朱耷竹石图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015431990788358145",
+   "file": "dpm-2015431990788358145.jpg",
+   "title": "朱耷山水轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015427004025143297",
+   "file": "dpm-2015427004025143297.jpg",
+   "title": "朱耷鱼石图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2010620331389485057",
+   "file": "dpm-2010620331389485057.jpg",
+   "title": "朱耷松鹿图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015829610228744193",
+   "file": "dpm-2015829610228744193.jpg",
+   "title": "朱耷松鹿轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015783057531207680",
+   "file": "dpm-2015783057531207680.jpg",
+   "title": "朱耷松图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2015781861949046785",
+   "file": "dpm-2015781861949046785.jpg",
+   "title": "朱耷梅花图轴",
+   "title_en": "",
+   "author": "八大山人(朱耷)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011464572604907520",
+   "file": "dpm-2011464572604907520.jpg",
+   "title": "徐渭水墨葡萄轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2016028416664797185",
+   "file": "dpm-2016028416664797185.jpg",
+   "title": "徐渭驴背吟诗轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011021678794375168",
+   "file": "dpm-2011021678794375168.jpg",
+   "title": "徐渭牡丹图轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2044687251524681729",
+   "file": "dpm-2044687251524681729.jpg",
+   "title": "徐渭梅花蕉叶图轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2016685266372526081",
+   "file": "dpm-2016685266372526081.jpg",
+   "title": "徐渭黄甲图轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2004828431139078144",
+   "file": "dpm-2004828431139078144.jpg",
+   "title": "徐渭萱花图轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2006851799929454593",
+   "file": "dpm-2006851799929454593.jpg",
+   "title": "弘历仿徐渭霜荷巨蟹轴",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011439511923720192",
+   "file": "dpm-2011439511923720192.jpg",
+   "title": "原济山水横轴",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007746473300983809",
+   "file": "dpm-2007746473300983809.jpg",
+   "title": "石涛三桃图轴",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007696086573383680",
+   "file": "dpm-2007696086573383680.jpg",
+   "title": "陈淳牡丹图轴",
+   "title_en": "",
+   "author": "陈淳(白阳)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011463364750213120",
+   "file": "dpm-2011463364750213120.jpg",
+   "title": "徐渭人物花卉册",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011462110808506368",
+   "file": "dpm-2011462110808506368.jpg",
+   "title": "徐渭人物花卉册",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2011462135659757568",
+   "file": "dpm-2011462135659757568.jpg",
+   "title": "徐渭人物花卉册",
+   "title_en": "",
+   "author": "徐渭(青藤)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007783005776904192",
+   "file": "dpm-2007783005776904192.jpg",
+   "title": "石涛山水人物图卷",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007861091147055105",
+   "file": "dpm-2007861091147055105.jpg",
+   "title": "石涛山水图四段卷",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007780455455522816",
+   "file": "dpm-2007780455455522816.jpg",
+   "title": "石涛松竹石图卷",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007779205804589057",
+   "file": "dpm-2007779205804589057.jpg",
+   "title": "石涛山水图卷",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007776676375035904",
+   "file": "dpm-2007776676375035904.jpg",
+   "title": "石涛山水图册",
+   "title_en": "",
+   "author": "石涛(原济)",
+   "type": "Painting",
+   "orientation": "V",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007818141633478656",
+   "file": "dpm-2007818141633478656.jpg",
+   "title": "明人西山胜景合璧册-陈淳桃花坞图页",
+   "title_en": "",
+   "author": "陈淳(白阳)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007818141503455232",
+   "file": "dpm-2007818141503455232.jpg",
+   "title": "明人西山胜景合璧册-陈淳紫薇村图页",
+   "title_en": "",
+   "author": "陈淳(白阳)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  },
+  {
+   "id": "dpm-2007736377321848833",
+   "file": "dpm-2007736377321848833.jpg",
+   "title": "吴门诸家寿袁方斋三绝册-陈淳雁荡村图页",
+   "title_en": "",
+   "author": "陈淳(白阳)",
+   "type": "Painting",
+   "orientation": "H",
+   "source": "故宫博物院数字文物库(仅个人欣赏)"
+  }
+ ]
+}
