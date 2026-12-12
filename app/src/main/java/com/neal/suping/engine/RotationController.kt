@@ -48,7 +48,7 @@ class RotationController(
      *  1) 布防去重——vivo 一次物理熄屏可连发多次 ACTION_SCREEN_OFF(熄屏/AOD/doze),
      *     亮屏(SCREEN_ON)重新布防,熄屏仅首次推进,暗期内的重复广播全部忽略;
      *  2) 观看时长——亮屏持续 ≥3s 才算「看过」,防 AOD/抬手亮屏高频翻动把桌面推走。
-     *  合起来:每个真实亮暗循环恰好前进一张,左滑一步即回灭屏前画面。 */
+     *  合起来:每个真实亮暗循环恰好后退一张,右滑一步即回灭屏前画面。 */
     private val screenArmed = java.util.concurrent.atomic.AtomicBoolean(true)
     @Volatile
     private var screenOnAtMs = 0L
@@ -88,9 +88,9 @@ class RotationController(
         )
     }
 
-    /** 灭屏轮换:目录序前进一张(与右滑一致)——左滑一步即回灭屏前画面。 */
+    /** 灭屏轮换:目录序退一张(2026-12-12 修订)——右滑一步即回灭屏前画面。 */
     fun rotate() {
-        browse(+1)
+        browse(-1)
     }
 
     /** 首启播种:洗牌队列随机取一张(画幅优先),经并发闸门选图并写锁屏。 */
